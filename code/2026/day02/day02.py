@@ -6,11 +6,11 @@ I = sys.stdin.read().strip()
 S = 'roygbv' * 2
 
 DISTS = {}
-for x in S:
-    for y in S:
-        i = S.index(x)
-        j = S.index(y, i + 1)
-        DISTS[x, y] = j - i
+for src in S:
+    for tar in S:
+        src_i = S.index(src)
+        tar_i = S.index(tar, src_i + 1)
+        DISTS[src, tar] = tar_i - src_i
 
 
 def part1():
