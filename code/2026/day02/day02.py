@@ -1,70 +1,48 @@
 import sys
-from collections import Counter, defaultdict
-from heapq import heappop, heappush
-from itertools import cycle, pairwise, permutations, product
+from collections import Counter
 
-aa = bb = None
+I = sys.stdin.read().strip()
 
-Z = sys.stdin.read().strip()
-s = list(Z)
+S = 'roygbv' * 2
 
-print(s)
-
-i = 0
-d = 0
-S = 'roygbv'
-g = S * 3
-while s:
-    cur = S[i % len(S)]
-    nex = s.pop(0)
-    idx = S.index(cur)
-    idx2 = g.index(nex, idx + 1)
-    e = idx2 - idx
-    d += e
-    i += e
-aa = d
-
-s = list(Z)
-C = Counter(s)
-
-dists = {}
+DISTS = {}
 for x in S:
     for y in S:
-        i = g.index(x)
-        j = g.index(y, i + 1)
-        dists[x, y] = j - i
+        i = S.index(x)
+        j = S.index(y, i + 1)
+        DISTS[x, y] = j - i
 
-i = 0
-d = 0
-while C:
-    cur = S[i % len(S)]
-    e, nex = max((dists[cur, k], k) for k in C)
-    # idx = S.index(cur)
-    # idx2 = g.index(nex, idx + 1)
-    # e = idx2 - idx
-    d += e
-    i += e
 
-    C[nex] -= 1
-    if C[nex] == 0:
-        del C[nex]
+def part1():
+    i = 0
+    s = list(I)
+    while s:
+        src = S[i % len(S)]
+        tar = s.pop(0)
+        src_i = S.index(src)
+        tar_i = S.index(tar, src_i + 1)
+        i += tar_i - src_i
+    return i
 
-bb = d
 
-# s = sys.stdin.read()
-# vs = list(tuple(map(int, s.split(','))))
+def part2():
+    C = Counter(I)
 
-# grid = {
-#     (r, c): ch
-#     for r, line in enumerate(lines)
-#     for c, ch in enumerate(line)
-# }
+    i = 0
+    while C:
+        src = S[i % len(S)]
+        diff, tar = max((DISTS[src, tar], tar) for tar in C)
+        i += diff
 
-if locals().get('aa') is not None:
-    print('part1:', aa)
+        C[tar] -= 1
+        if C[tar] == 0:
+            del C[tar]
 
-if locals().get('bb') is not None:
-    print('part2:', bb)
+    return i
 
-# assert aa == 0
-# assert bb == 0
+
+print('part1:', aa := part1())
+print('part2:', bb := part2())
+
+assert aa == 3692
+assert bb == 6079
