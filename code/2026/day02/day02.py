@@ -14,20 +14,17 @@ for src in S:
 
 
 def part1():
-    i = 0
     s = list(I)
+    i = 0
     while s:
         src = S[i % len(S)]
         tar = s.pop(0)
-        src_i = S.index(src)
-        tar_i = S.index(tar, src_i + 1)
-        i += tar_i - src_i
+        i += DISTS[src, tar]
     return i
 
 
 def part2():
     C = Counter(I)
-
     i = 0
     while C:
         src = S[i % len(S)]
