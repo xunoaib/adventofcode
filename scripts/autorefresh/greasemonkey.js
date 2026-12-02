@@ -11,7 +11,7 @@
 (function() {
     'use strict';
 
-    const ws = new WebSocket("ws://localhost:8765"); // Replace with your WebSocket server's URL
+    const ws = new WebSocket("ws://localhost:8766"); // Replace with your WebSocket server's URL
 
     ws.onopen = function() {
         console.log("Connected to WebSocket server.");

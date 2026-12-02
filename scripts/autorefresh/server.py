@@ -24,8 +24,8 @@ async def handler(websocket):
 
 
 async def main():
-    async with websockets.serve(handler, "localhost", 8765):
-        print("WebSocket server started on ws://localhost:8765")
+    async with websockets.serve(handler, "localhost", 8766):
+        print("WebSocket server started on ws://localhost:8766")
         await asyncio.Future()  # Run forever
 
 

@@ -28,7 +28,7 @@ FIREFOX_COOKIES_FILE = _cookiepath
 LEADERBOARD_LOG = pathlib.Path(__file__).parent / 'leaderboard_log.jsonl'
 
 # websocket server used to refresh the web browser
-WS_REFRESH_URI = "ws://localhost:8765"
+WS_REFRESH_URI = "ws://localhost:8766"
 
 
 def send_page_refresh(ws_url=WS_REFRESH_URI, verbose=True):
