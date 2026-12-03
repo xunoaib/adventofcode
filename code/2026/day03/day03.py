@@ -1,72 +1,52 @@
 import sys
-from collections import Counter, defaultdict
-from heapq import heappop, heappush
-from itertools import combinations, pairwise, permutations, product
+from itertools import combinations
 
-aa = bb = None
+lines = sys.stdin.read().strip().split('\n')
 
-G = lines = sys.stdin.read().strip().split('\n')
-
-grid = {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
-
-trees = {p for p, v in grid.items() if v == '#'}
-
-aa = 0
-
-sets = set()
-
-for a, b in combinations(trees, r=2):
-    r1, c1 = a
-    r2, c2 = b
-    c = (r1, c2)
-    d = (r2, c1)
-
-    if abs(r1 - r2) != abs(c1 - c2):
-        continue
-
-    pts = frozenset((a, b, c, d))
-
-    if len(pts) == 4 and pts.issubset(trees):
-        sets.add(pts)
+GRID = {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
+TREES = {p for p, v in GRID.items() if v == '#'}
 
 
-print(len(sets))
-print(*sorted(sets), sep='\n')
+def solve1():
+    sets = set()
+    for a, b in combinations(TREES, r=2):
+        r1, c1 = a
+        r2, c2 = b
 
-aa = len(sets)
+        c = (r1, c2)
+        d = (r2, c1)
 
-# -------------------- part 2
+        pts = frozenset((a, b, c, d))
 
-sets = set()
+        if abs(r1 - r2) == abs(c1 - c2) and len(pts) == 4 and pts.issubset(TREES):
+            sets.add(pts)
 
-for a, b in combinations(sorted(trees), r=2):
-    r1, c1 = a
-    r2, c2 = b
-
-    roff = r2 - r1
-    coff = c2 - c1
-
-    c = (r2 + coff, c2 - roff)
-    r3, c3 = c
-
-    d = (r3 - roff, c3 - coff)
-
-    pts = frozenset((a, b, c, d))
-
-    if len(pts) == 4 and pts.issubset(trees):
-        sets.add(pts)
+    return len(sets)
 
 
-print(len(sets))
-print(*sorted(sets), sep='\n')
+def solve2():
+    sets = set()
 
-bb = len(sets)
+    for a, b in combinations(sorted(TREES), r=2):
+        r1, c1 = a
+        r2, c2 = b
 
-if locals().get('aa') is not None:
-    print('part1:', aa)
+        roff = r2 - r1
+        coff = c2 - c1
 
-if locals().get('bb') is not None:
-    print('part2:', bb)
+        c = (r2 + coff, c2 - roff)
+        d = (r1 + coff, c1 - roff)
 
-# assert aa == 0
-# assert bb == 0
+        pts = frozenset((a, b, c, d))
+
+        if len(pts) == 4 and pts.issubset(TREES):
+            sets.add(pts)
+
+    return len(sets)
+
+
+print('part1:', part1 := solve1())
+print('part2:', part2 := solve2())
+
+assert part1 == 264
+assert part2 == 941
