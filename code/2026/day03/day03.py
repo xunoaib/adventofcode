@@ -35,21 +35,32 @@ print(*sorted(sets), sep='\n')
 
 aa = len(sets)
 
-# 2239 wrong
+# -------------------- part 2
 
-# # for r in range(len(G)):
-# #     for c in range(len(G[0])):
-# #         aa += G[r]
-#
-# ROWS = len(G)
-# COLS = len(G[0])
-#
-# for r1, c1 in product(range(ROWS), range(COLS)):
-#     for r2, c2 in product(range(r1, ROWS), range(COLS)):
-#     print(r1, c1)
-#
-# # s = sys.stdin.read()
-# # vs = list(tuple(map(int, s.split(','))))
+sets = set()
+
+for a, b in combinations(sorted(trees), r=2):
+    r1, c1 = a
+    r2, c2 = b
+
+    roff = r2 - r1
+    coff = c2 - c1
+
+    c = (r2 + coff, c2 - roff)
+    r3, c3 = c
+
+    d = (r3 - roff, c3 - coff)
+
+    pts = frozenset((a, b, c, d))
+
+    if len(pts) == 4 and pts.issubset(trees):
+        sets.add(pts)
+
+
+print(len(sets))
+print(*sorted(sets), sep='\n')
+
+bb = len(sets)
 
 if locals().get('aa') is not None:
     print('part1:', aa)
