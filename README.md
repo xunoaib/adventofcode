@@ -12,7 +12,7 @@ Below are my solutions for each year, along with total ⭐ counts.
 
 | Year | Stars | Link |
 |------|-------|------|
-| 2026 | ⭐ 1 / 24 | [Solutions](code/2026/README.md) |
+| 2026 | ⭐ 6 / 24 | [Solutions](code/2026/README.md) |
 | 2025 | ⭐ 24 / 24 | [Solutions](code/2025/README.md) |
 | 2024 | ⭐ 50 / 50 | [Solutions](code/2024/README.md) |
 | 2023 | ⭐ 50 / 50 | [Solutions](code/2023/README.md) |
