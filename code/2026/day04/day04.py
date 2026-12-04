@@ -64,30 +64,28 @@ def try_solve_all(s: str):
     assert False
 
 
-# print(try_solve('?rv', 2))
-print(try_solve('rgbrgbrgbr', 3))
-# exit()
-
 aa = bb = None
-
 lines = sys.stdin.read().strip().split('\n')
-
 aa = 0
 
-for l in lines:
-    # l = l.replace('?', '.')
-    # if res := find(l):
-    ans = try_solve_all(l)
-    aa += len(ans)
+# for l in lines:
+#     ans = try_solve_all(l)
+#     aa += len(ans)
 
-# s = sys.stdin.read()
-# vs = list(tuple(map(int, s.split(','))))
+s2 = ''.join(lines)
 
-# grid = {
-#     (r, c): ch
-#     for r, line in enumerate(lines)
-#     for c, ch in enumerate(line)
-# }
+start = 1400
+
+print(len(s2))
+
+for length in range(start, len(s2)):
+    print('trying', length)
+    if m := try_solve(s2, length):
+        print(m)
+        bb = len(m)
+        break
+
+# bb =
 
 if locals().get('aa') is not None:
     print('part1:', aa)
