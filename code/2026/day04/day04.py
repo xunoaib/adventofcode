@@ -24,10 +24,7 @@ def solve(s: str):
 
 lines = sys.stdin.read().strip().split('\n')
 
-aa = 0
-for l in lines:
-    aa += len(solve(l))
-
+aa = sum(len(solve(a)) for a in lines)
 bb = len(solve(''.join(lines)))
 
 print('part1:', aa)
