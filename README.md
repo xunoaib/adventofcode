@@ -25,4 +25,4 @@ Below are my solutions for each year, along with total ⭐ counts.
 | 2016 | ⭐ 26 / 50 | [Solutions](code/2016/README.md) |
 | 2015 | ⭐ 50 / 50 | [Solutions](code/2015/README.md) |
 
-Total stars: ⭐ 444 / 524
+Total stars: ⭐ 452 / 524
