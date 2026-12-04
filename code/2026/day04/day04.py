@@ -1,8 +1,6 @@
 import sys
 from itertools import batched
 
-COLORS = 'roygbv'
-
 
 def solve_len(s: str, length: int):
     s += '?' * (length - len(s) % length)
