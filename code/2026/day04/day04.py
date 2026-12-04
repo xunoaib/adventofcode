@@ -1,43 +1,36 @@
 import sys
+from itertools import batched
 
 COLORS = 'roygbv'
 
 
-def try_solve(s: str, length: int):
-    candidates = [set() for _ in range(length)]
+def solve_len(s: str, length: int):
+    s += '?' * (length - len(s) % length)
+    r = ''
 
-    for i, vals in enumerate(candidates):
-        for j in range(i, len(s), length):
-            if s[j] != '?':
-                vals.add(s[j])
+    for b in zip(*batched(s, length)):
+        b = set(b) - {'?'}
+        if len(b) > 1:
+            return False
+        r += b.pop() if b else 'x'
 
-    if any(len(vals) > 1 for vals in candidates):
-        return False
-
-    return ''.join((set(COLORS) - v).pop() for v in candidates)
+    return r
 
 
-def try_solve_all(s: str):
+def solve(s: str):
     for l in range(1, len(s) + 1):
-        if m := try_solve(s, l):
+        if m := solve_len(s, l):
             return m
-
     assert False
 
 
-aa = bb = None
 lines = sys.stdin.read().strip().split('\n')
+
 aa = 0
-
-# ----- part 1 -----
-
 for l in lines:
-    ans = try_solve_all(l)
-    aa += len(ans)
+    aa += len(solve(l))
 
-# ----- part 2 -----
-
-bb = len(try_solve_all(''.join(lines)))
+bb = len(solve(''.join(lines)))
 
 print('part1:', aa)
 print('part2:', bb)
