@@ -1,30 +1,20 @@
 import sys
 
-from z3 import Int, Solver
-from z3.z3 import unsat
-
 COLORS = 'roygbv'
 
 
 def try_solve(s: str, length: int):
+    candidates = [set() for _ in range(length)]
 
-    inst = [Int(f'i{i}') for i in range(length)]
-    r = Solver()
-
-    for v in inst:
-        r.add(v >= 0)
-        r.add(v < len(COLORS))
-
-    for i, v in enumerate(inst):
+    for i, vals in enumerate(candidates):
         for j in range(i, len(s), length):
             if s[j] != '?':
-                r.append(v == COLORS.index(s[j]))
+                vals.add(s[j])
 
-    if r.check() == unsat:
-        return None
+    if any(len(vals) > 1 for vals in candidates):
+        return False
 
-    m = r.model()
-    return ''.join(COLORS[m[i].as_long()] for i in inst)
+    return ''.join((set(COLORS) - v).pop() for v in candidates)
 
 
 def try_solve_all(s: str):
@@ -47,24 +37,10 @@ for l in lines:
 
 # ----- part 2 -----
 
-s2 = ''.join(lines)
+bb = len(try_solve_all(''.join(lines)))
 
-start = 1400
-
-print(len(s2))
-
-for length in range(start, len(s2)):
-    print('trying', length)
-    if m := try_solve(s2, length):
-        print(m)
-        bb = len(m)
-        break
-
-if locals().get('aa') is not None:
-    print('part1:', aa)
-
-if locals().get('bb') is not None:
-    print('part2:', bb)
+print('part1:', aa)
+print('part2:', bb)
 
 assert aa == 8039
 assert bb == 1765
