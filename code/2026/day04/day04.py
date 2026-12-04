@@ -64,6 +64,29 @@ def try_solve_all(s: str):
     assert False
 
 
+def try_solve_fast(s: str, length: int):
+
+    inst = [Int(f'i{i}') for i in range(length)]
+    r = Solver()
+
+    for v in inst:
+        r.add(v >= 0)
+        r.add(v < len(COLORS))
+
+    for i, v in enumerate(inst):
+        for j in range(i, len(s), length):
+            if s[j] != '?':
+                r.append(v == COLORS.index(s[j]))
+                # print(i, v, s[j])
+
+    if r.check() == unsat:
+        return None
+
+    m = r.model()
+    # print(m)
+    return ''.join(COLORS[m[i].as_long()] for i in inst)
+
+
 aa = bb = None
 lines = sys.stdin.read().strip().split('\n')
 aa = 0
@@ -73,6 +96,8 @@ aa = 0
 #     aa += len(ans)
 
 s2 = ''.join(lines)
+
+# bb = 1765  # computed below
 
 start = 1400
 
@@ -84,8 +109,6 @@ for length in range(start, len(s2)):
         print(m)
         bb = len(m)
         break
-
-# bb =
 
 if locals().get('aa') is not None:
     print('part1:', aa)
