@@ -5,3 +5,4 @@
 | [Day 1: Dusty Shed](https://adventofcode.com/2026/day/1) | [Code](day01/day01.py) |
 | [Day 2: Fulminating Farmland](https://adventofcode.com/2026/day/2) | [Code](day02/day02.py) |
 | [Day 3: Foggy Forest](https://adventofcode.com/2026/day/3) | [Code](day03/day03.py) |
+| [Day 4: Perilous Pier](https://adventofcode.com/2026/day/4) | [Code](day04/day04.py) |
