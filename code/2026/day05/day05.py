@@ -1,59 +1,48 @@
 import math
 import re
-import sys
-from collections import Counter, defaultdict
-from heapq import heappop, heappush
-from itertools import pairwise, permutations, product
 
-aa = bb = None
-
-s = input()
-
-buttons = re.findall(r'\[(.*?)\]', s)
+BUTTONS = re.findall(r'\[(.*?)\]', input())
 
 
-def gen(v: int):
-    for b in buttons:
+def neighbors(v: int):
+    for b in BUTTONS:
         if b.isdigit():
-            yield b, int(str(v) + b)
+            yield int(str(v) + b)
         elif b[0] == '*':
-            yield b, v * int(b[1:])
+            yield v * int(b[1:])
         elif b[0] == '/':
-            yield b, math.floor(v / int(b[1:]))
+            yield math.floor(v / int(b[1:]))
         elif '->' in b:
             x, y = b.split('->')
-            yield b, int(str(v).replace(x, y))
+            yield int(str(v).replace(x, y))
         elif b == 'oct':
-            yield b, int(oct(v)[2:])
+            yield int(oct(v)[2:])
         elif b == 'bksp':
-            yield b, int(str(v)[:-1] or '0')
+            yield int(str(v)[:-1] or '0')
 
 
-def gen2(v: int):
-    for b, w in gen(v):
-        if len(str(w)) > 4:
-            yield b, v
-        else:
-            yield b, w
+def neighbors_limit(v: int):
+    for w in neighbors(v):
+        yield v if len(str(w)) > 4 else w
 
+
+#  ---- part 1 ----
 
 v = 0
-q = [(0, v, tuple())]
+q = [(0, v)]
 seen = {v}
 
 while q:
-    n, v, buts = q.pop(0)
+    n, v = q.pop(0)
 
     if n == 3:
         continue
 
-    for b, w in gen(v):
-        # if w not in seen:
+    for w in neighbors(v):
         seen.add(w)
-        q.append((n + 1, w, buts + (b,)))
-        # print(buts + (b,), v, w)
+        q.append((n + 1, w))
 
-aa = sum(seen)
+part1 = sum(seen)
 
 #  ---- part 2 ----
 
@@ -64,19 +53,15 @@ moves = {v: 0}
 while q:
     n, v = q.pop(0)
 
-    for b, w in gen2(v):
+    for w in neighbors_limit(v):
         if n + 1 < moves.get(w, float('inf')):
             moves[w] = n
             q.append((n + 1, w))
-            # print(buts + (b,), v, w)
 
-bb = sum(moves)
+part2 = sum(moves)
 
-if locals().get('aa') is not None:
-    print('part1:', aa)
+print('part1:', part1)
+print('part2:', part2)
 
-if locals().get('bb') is not None:
-    print('part2:', bb)
-
-# assert aa == 0
-# assert bb == 0
+assert part1 == 21665
+assert part2 == 40020712
