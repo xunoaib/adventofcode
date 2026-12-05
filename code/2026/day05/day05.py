@@ -26,42 +26,38 @@ def neighbors_limit(v: int):
         yield v if len(str(w)) > 4 else w
 
 
-#  ---- part 1 ----
+def solve1():
+    v = 0
+    q = [(0, v)]
+    seen = {v}
 
-v = 0
-q = [(0, v)]
-seen = {v}
+    while q:
+        n, v = q.pop(0)
+        if n < 3:
+            for w in neighbors(v):
+                seen.add(w)
+                q.append((n + 1, w))
 
-while q:
-    n, v = q.pop(0)
+    return sum(seen)
 
-    if n == 3:
-        continue
 
-    for w in neighbors(v):
-        seen.add(w)
-        q.append((n + 1, w))
+def solve2():
+    v = 0
+    q = [(0, v)]
+    seen = {v}
 
-part1 = sum(seen)
+    while q:
+        n, v = q.pop(0)
+        for w in neighbors_limit(v):
+            if w not in seen:
+                seen.add(w)
+                q.append((n + 1, w))
 
-#  ---- part 2 ----
+    return sum(seen)
 
-v = 0
-q = [(0, v)]
-seen = {v}
 
-while q:
-    n, v = q.pop(0)
-
-    for w in neighbors_limit(v):
-        if w not in seen:
-            seen.add(w)
-            q.append((n + 1, w))
-
-part2 = sum(seen)
-
-print('part1:', part1)
-print('part2:', part2)
+print('part1:', part1 := solve1())
+print('part2:', part2 := solve2())
 
 assert part1 == 21665
 assert part2 == 40020712
