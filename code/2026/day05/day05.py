@@ -48,17 +48,17 @@ part1 = sum(seen)
 
 v = 0
 q = [(0, v)]
-moves = {v: 0}
+seen = {v}
 
 while q:
     n, v = q.pop(0)
 
     for w in neighbors_limit(v):
-        if n + 1 < moves.get(w, float('inf')):
-            moves[w] = n
+        if w not in seen:
+            seen.add(w)
             q.append((n + 1, w))
 
-part2 = sum(moves)
+part2 = sum(seen)
 
 print('part1:', part1)
 print('part2:', part2)
