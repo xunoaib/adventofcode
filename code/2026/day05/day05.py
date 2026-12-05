@@ -29,7 +29,13 @@ def gen(v: int):
             yield b, int(str(v)[:-1] or '0')
 
 
-print(buttons)
+def gen2(v: int):
+    for b, w in gen(v):
+        if len(str(w)) > 4:
+            yield b, v
+        else:
+            yield b, w
+
 
 v = 0
 q = [(0, v, tuple())]
@@ -45,19 +51,26 @@ while q:
         # if w not in seen:
         seen.add(w)
         q.append((n + 1, w, buts + (b,)))
-        print(buts + (b,), v, w)
+        # print(buts + (b,), v, w)
 
-print(seen)
-print(aa := sum(seen))
+aa = sum(seen)
 
-# s = sys.stdin.read()
-# vs = list(tuple(map(int, s.split(','))))
+#  ---- part 2 ----
 
-# grid = {
-#     (r, c): ch
-#     for r, line in enumerate(lines)
-#     for c, ch in enumerate(line)
-# }
+v = 0
+q = [(0, v)]
+moves = {v: 0}
+
+while q:
+    n, v = q.pop(0)
+
+    for b, w in gen2(v):
+        if n + 1 < moves.get(w, float('inf')):
+            moves[w] = n
+            q.append((n + 1, w))
+            # print(buts + (b,), v, w)
+
+bb = sum(moves)
 
 if locals().get('aa') is not None:
     print('part1:', aa)
