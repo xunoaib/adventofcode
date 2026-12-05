@@ -24,11 +24,11 @@ def solve(s: str):
 
 lines = sys.stdin.read().strip().split('\n')
 
-aa = sum(len(solve(a)) for a in lines)
-bb = len(solve(''.join(lines)))
+part1 = sum(len(solve(a)) for a in lines)
+part2 = len(solve(''.join(lines)))
 
-print('part1:', aa)
-print('part2:', bb)
+print('part1:', part1)
+print('part2:', part2)
 
-assert aa == 8039
-assert bb == 1765
+assert part1 == 8039
+assert part2 == 1765
