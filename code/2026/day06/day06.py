@@ -117,10 +117,6 @@ def hflip(mat):
     return [row[::-1] for row in mat]
 
 
-def vflip(mat):
-    return mat[::-1]
-
-
 def rot(mat, n: int):
     while n:
         mat = [list(row) for row in zip(*mat[::-1])]
