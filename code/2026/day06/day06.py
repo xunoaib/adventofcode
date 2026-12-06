@@ -2,15 +2,6 @@ import re
 import sys
 from collections import defaultdict
 
-
-def neighbors4(r, c):
-    return {(r + dr, c + dc) for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]}
-
-
-def mdist(p, q):
-    return abs(p[0] - q[0]) + abs(p[1] - q[1])
-
-
 EDGES = defaultdict(list)
 
 for line in sys.stdin:
@@ -41,7 +32,7 @@ def walk_side(corner: int):
 
         return tuple(spots)
 
-    return [_walk(n1), _walk(n2)]
+    return _walk(n1), _walk(n2)
 
 
 def find_ordered_border():
@@ -85,6 +76,15 @@ for r, v in enumerate(s3[::-1]):
 
 for c, v in enumerate(s4[::-1]):
     grid[0, c] = v
+
+
+def neighbors4(r, c):
+    return {(r + dr, c + dc) for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]}
+
+
+def mdist(p, q):
+    return abs(p[0] - q[0]) + abs(p[1] - q[1])
+
 
 # find and apply forced moves
 
