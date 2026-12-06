@@ -14,9 +14,7 @@ def mdist(p, q):
 EDGES = defaultdict(list)
 
 for line in sys.stdin:
-    ranges = [[*map(int, r.split('-'))] for r in line.split(',')]
     src, *tars = map(int, re.split(r'[\-,]', line))
-
     for tar in tars:
         EDGES[tar].append(src)
         EDGES[src].append(tar)
@@ -70,71 +68,56 @@ def find_ordered_border():
     return segments
 
 
-# assign border values
+# assign known border values
 
-ps = p1, p2, p3, p4 = find_ordered_border()
+s1, s2, s3, s4 = find_ordered_border()
 
-g = {}
+grid = {}
 
-for r, v in enumerate(p1):
-    g[r, 0] = v
+for r, v in enumerate(s1):
+    grid[r, 0] = v
 
-for r, v in enumerate(p3[::-1]):
-    g[r, N - 1] = v
+for c, v in enumerate(s2):
+    grid[N - 1, c] = v
 
-for c, v in enumerate(p2):
-    g[N - 1, c] = v
+for r, v in enumerate(s3[::-1]):
+    grid[r, N - 1] = v
 
-for c, v in enumerate(p4[::-1]):
-    g[0, c] = v
+for c, v in enumerate(s4[::-1]):
+    grid[0, c] = v
 
 # find and apply forced moves
 
-unsolved = set(EDGES) - set(g.values())
+undefined = set(EDGES) - set(grid.values())
 
-while unsolved:
-    forced = set()
+while undefined:
+    for src in undefined.copy():
+        neighbor_ids = EDGES[src]
 
-    for src in unsolved.copy():
-        nbors = EDGES[src]
-        if src in g.values():
+        if sum(n in grid.values() for n in neighbor_ids) < 2:
             continue
 
-        if sum(n in g.values() for n in nbors) >= 2:
-            id_pos = {v: k for k, v in g.items()}
-            nposs = [id_pos[n] for n in nbors if n in id_pos]
+        id_pos = {id: pos for pos, id in grid.items()}
+        neighbor_positions = [id_pos[n] for n in neighbor_ids if n in id_pos]
 
-            _spots = {
-                p for p in neighbors4(*nposs[0]) if all(mdist(p, q) == 1 for q in nposs)
-            }
+        spots = {
+            n
+            for n in neighbors4(*neighbor_positions[0])
+            if all(mdist(n, q) == 1 for q in neighbor_positions) and n not in grid
+        }
 
-            spots = {p for p in _spots if p not in g}
-            assert len(spots) == 1
+        grid[spots.pop()] = src
+        undefined.remove(src)
 
-            if spots:
-                g[spots.pop()] = src
 
-            forced.add(src)
-            unsolved.remove(src)
+part1 = grid[N // 2, N // 2]
 
-    if not forced:
-        break
+# convert grid dict to matrix
 
-part1 = g[N // 2, N // 2]
-
-# convert to matrix
-
-G = [[''] * N for _ in range(N)]
+grid_matrix = [[''] * N for _ in range(N)]
 for r in range(N):
     for c in range(N):
-        G[r][c] = g.get((r, c), '')
-
-
-def rot(mat, n: int):
-    while n:
-        mat = [list(row) for row in zip(*mat[::-1])]
-        n -= 1
-    return mat
+        grid_matrix[r][c] = grid.get((r, c), '')
 
 
 def hflip(mat):
@@ -143,6 +126,13 @@ def hflip(mat):
 
 def vflip(mat):
     return mat[::-1]
+
+
+def rot(mat, n: int):
+    while n:
+        mat = [list(row) for row in zip(*mat[::-1])]
+        n -= 1
+    return mat
 
 
 def transforms(mat):
@@ -157,34 +147,33 @@ def transforms(mat):
 
 
 def norm(coords):
-    minr = min(r for r, c in coords)
-    minc = min(c for r, c in coords)
+    minr = min(r for r, _ in coords)
+    minc = min(c for _, c in coords)
     return {(r - minr, c - minc) for r, c in coords}
 
 
-IS_SAMPLE = len(g) == 9
-
-if IS_SAMPLE:
-    REF, V = [(11, 20), (10, 22), (12, 20)], 7
+if IS_SAMPLE := len(grid) == 9:
+    REF_POS, V = [(11, 20), (10, 22), (12, 20)], 7
 else:
-    REF, V = [(47, 30), (29, 59), (56, 35)], 2026
+    REF_POS, V = [(47, 30), (29, 59), (56, 35)], 2026
 
 
-# try all transformations.
+# try all matrix transformations.
 # find the one where relative coord offsets match,
 # then shift into their final position.
 
 part2 = None
-for h in transforms(G):
-    coords = {
+for h in transforms(grid_matrix):
+    points = {
         (r, c): h[r][c] for r in range(N) for c in range(N) if h[r][c] in (1, 2, 3)
     }
 
-    id_pos = {v: k for k, v in coords.items()}
-    roff = REF[0][0] - id_pos[1][0]
-    coff = REF[0][1] - id_pos[1][1]
+    pos1 = next(p for p in points if points[p] == 1)
 
-    if norm(coords) == norm(REF):
+    roff = REF_POS[0][0] - pos1[0]
+    coff = REF_POS[0][1] - pos1[1]
+
+    if norm(points) == norm(REF_POS):
         bb = next(
             (r + roff, c + coff) for r in range(N) for c in range(N) if h[r][c] == V
         )
