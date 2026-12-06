@@ -98,11 +98,8 @@ while undefined:
         id_pos = {id: pos for pos, id in grid.items()}
         neighbor_positions = [id_pos[n] for n in neighbor_ids if n in id_pos]
 
-        spots = {
-            n
-            for n in neighbors4(*neighbor_positions[0])
-            if all(mdist(n, q) == 1 for q in neighbor_positions) and n not in grid
-        }
+        n1, n2, *_ = neighbor_positions
+        spots = set(neighbors4(*n1)) & set(neighbors4(*n2)) - set(grid)
 
         grid[spots.pop()] = src
         undefined.remove(src)
