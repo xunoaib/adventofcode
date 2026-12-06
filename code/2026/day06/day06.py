@@ -5,10 +5,10 @@ from collections import defaultdict
 EDGES = defaultdict(list)
 
 for line in sys.stdin:
-    src, *tars = map(int, re.split(r'[\-,]', line))
+    id, *tars = map(int, re.split(r'[\-,]', line))
     for tar in tars:
-        EDGES[tar].append(src)
-        EDGES[src].append(tar)
+        EDGES[tar].append(id)
+        EDGES[id].append(tar)
 
 CORNERS = {src for src, tars in EDGES.items() if len(tars) == 2}
 SIDES = {src for src, tars in EDGES.items() if len(tars) == 3}
@@ -89,8 +89,8 @@ def mdist(p, q):
 undefined = set(EDGES) - set(grid.values())
 
 while undefined:
-    for src in undefined.copy():
-        neighbor_ids = EDGES[src]
+    for id in undefined.copy():
+        neighbor_ids = EDGES[id]
 
         if sum(n in grid.values() for n in neighbor_ids) < 2:
             continue
@@ -101,8 +101,8 @@ while undefined:
         n1, n2, *_ = neighbor_positions
         spots = set(neighbors4(*n1)) & set(neighbors4(*n2)) - set(grid)
 
-        grid[spots.pop()] = src
-        undefined.remove(src)
+        grid[spots.pop()] = id
+        undefined.remove(id)
 
 
 part1 = grid[N // 2, N // 2]
@@ -131,14 +131,9 @@ def rot(mat, n: int):
 
 
 def transforms(mat):
-    yield mat
-    yield hflip(mat)
-    yield vflip(mat)
-
     for n in range(4):
         yield rot(mat, n)
         yield rot(hflip(mat), n)
-        yield rot(vflip(mat), n)
 
 
 def norm(coords):
