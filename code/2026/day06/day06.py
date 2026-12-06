@@ -1,11 +1,6 @@
 import re
 import sys
-from collections import Counter, defaultdict
-from copy import deepcopy
-from heapq import heappop, heappush
-from itertools import pairwise, permutations, product
-
-# from z3 import Contains, SeqSort, Solver, Unit,
+from collections import defaultdict
 
 
 def neighbors4(r, c):
@@ -82,7 +77,7 @@ g = {}
 
 
 def find_ordered_border():
-    p1, p2, p3, p4 = deepcopy(side_paths)
+    p1, p2, p3, p4 = side_paths
 
     ps = [p1]
     psleft = [p2, p3, p4]
@@ -129,21 +124,13 @@ while unsolved:
         if sum(n in g.values() for n in nbors) >= 2:
             id_pos = {v: k for k, v in g.items()}
             nposs = [id_pos[n] for n in nbors if n in id_pos]
-            # print('nposs', a, nposs)
 
             _spots = {
                 p for p in neighbors4(*nposs[0]) if all(mdist(p, q) == 1 for q in nposs)
             }
 
             spots = {p for p in _spots if p not in g}
-
-            assert len(spots) < 2
-
-            # if not spots:
-            #     # print('>>>', a, nposs, _spots, spots)
-            #
-            #     for p in neighbors4(*nposs[0]):
-            #         print([mdist(p, q) for q in nposs])
+            assert len(spots) == 1
 
             if spots:
                 g[spots.pop()] = a
@@ -222,32 +209,23 @@ def norm(coords):
     return {(r - minr, c - minc) for r, c in coords}
 
 
-REF, V = {(47, 30), (29, 59), (56, 35)}, 2026
-# REF, V = {(11, 20), (10, 22), (12, 20)}, 7
+IS_SAMPLE = len(g) == 9
+
+if IS_SAMPLE:
+    REF, V = [(11, 20), (10, 22), (12, 20)], 7
+else:
+    REF, V = [(47, 30), (29, 59), (56, 35)], 2026
 
 for h in transforms(G):
-    _coords = {
+    coords = {
         (r, c): h[r][c] for r in range(N) for c in range(N) if h[r][c] in (1, 2, 3)
     }
 
-    coords = norm(_coords)
-    target = norm(REF)
+    id_pos = {v: k for k, v in coords.items()}
+    roff = REF[0][0] - id_pos[1][0]
+    coff = REF[0][1] - id_pos[1][1]
 
-    id_pos = {v: k for k, v in _coords.items()}
-
-    # roff = 11 - id_pos[1][0]
-    # coff = 20 - id_pos[1][1]
-
-    roff = 47 - id_pos[1][0]
-    coff = 30 - id_pos[1][1]
-
-    new_poss = {(r + roff, c + coff): v for (r, c), v in _coords.items()}
-
-    # if coords == {(47, 30), (29, 59), (56, 35)}:
-    if coords == target:
-        print('=' * 10)
-        print(roff, coff)
-        print('>>>', new_poss)
+    if norm(coords) == norm(REF):
         bb = next(
             (r + roff, c + coff) for r in range(N) for c in range(N) if h[r][c] == V
         )
@@ -255,26 +233,12 @@ for h in transforms(G):
         break
 
 
-# print(len(g))
-# print(len(sides) / 4 + 2)
-# print(len(conn))
+print('part1:', aa)
+print('part2:', bb)
 
-# assert len(corners | sides | inner) == len(conn)
-# print(conn)
-
-# s = sys.stdin.read()
-# vs = list(tuple(map(int, s.split(','))))
-# grid = {
-#     (r, c): ch
-#     for r, line in enumerate(lines)
-#     for c, ch in enumerate(line)
-# }
-
-if locals().get('aa') is not None:
-    print('part1:', aa)
-
-if locals().get('bb') is not None:
-    print('part2:', bb)
-
-# assert aa == 0
-# assert bb == 0
+if IS_SAMPLE:
+    assert aa == 6
+    assert bb == '12,22'
+else:
+    assert aa == 1582
+    assert bb == '45,38'
