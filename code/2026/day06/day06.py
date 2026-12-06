@@ -129,7 +129,7 @@ while unsolved:
         if sum(n in g.values() for n in nbors) >= 2:
             id_pos = {v: k for k, v in g.items()}
             nposs = [id_pos[n] for n in nbors if n in id_pos]
-            print('nposs', a, nposs)
+            # print('nposs', a, nposs)
 
             _spots = {
                 p for p in neighbors4(*nposs[0]) if all(mdist(p, q) == 1 for q in nposs)
@@ -154,18 +154,105 @@ while unsolved:
     if not forced:
         break
 
+G = [[''] * N for _ in range(N)]
 for r in range(N):
     for c in range(N):
         v = g.get((r, c), '-')
-        v = f'{v:<4}'
-        print(v, end=' ')
-    print()
+        s = f'{v:<4}'
+        # print(s, end=' ')
+        G[r][c] = v
+    # print()
 
 
 r = c = N // 2
-print(aa := g[r, c])
+aa = g[r, c]
 
 assert len([(p, v) for p, v in g.items() if -1 in p]) == 0
+
+# h = {p: v for p, v in g.items() if v in (1, 2, 3)}
+
+
+def rot(mat, n: int):
+    while n:
+        mat = [list(row) for row in zip(*mat[::-1])]
+        n -= 1
+    return mat
+
+
+# assert rot(G, 1) != G
+# assert rot(G, 4) == G
+
+
+def hflip(mat):
+    return [row[::-1] for row in mat]
+
+
+def vflip(mat):
+    return mat[::-1]
+
+
+def transforms(mat):
+    yield mat
+    yield hflip(mat)
+    yield vflip(mat)
+
+    for n in range(4):
+        yield rot(mat, n)
+        yield rot(hflip(mat), n)
+        yield rot(vflip(mat), n)
+        yield rot(hflip(vflip(mat)), n)
+        yield rot(vflip(hflip(mat)), n)
+
+        yield hflip(rot(mat, n))
+        yield hflip(rot(hflip(mat), n))
+        yield hflip(rot(vflip(mat), n))
+        yield hflip(rot(hflip(vflip(mat)), n))
+        yield hflip(rot(vflip(hflip(mat)), n))
+
+        yield vflip(rot(mat, n))
+        yield vflip(rot(hflip(mat), n))
+        yield vflip(rot(vflip(mat), n))
+        yield vflip(rot(hflip(vflip(mat)), n))
+        yield vflip(rot(vflip(hflip(mat)), n))
+
+
+def norm(coords):
+    minr = min(r for r, c in coords)
+    minc = min(c for r, c in coords)
+    return {(r - minr, c - minc) for r, c in coords}
+
+
+REF, V = {(47, 30), (29, 59), (56, 35)}, 2026
+# REF, V = {(11, 20), (10, 22), (12, 20)}, 7
+
+for h in transforms(G):
+    _coords = {
+        (r, c): h[r][c] for r in range(N) for c in range(N) if h[r][c] in (1, 2, 3)
+    }
+
+    coords = norm(_coords)
+    target = norm(REF)
+
+    id_pos = {v: k for k, v in _coords.items()}
+
+    # roff = 11 - id_pos[1][0]
+    # coff = 20 - id_pos[1][1]
+
+    roff = 47 - id_pos[1][0]
+    coff = 30 - id_pos[1][1]
+
+    new_poss = {(r + roff, c + coff): v for (r, c), v in _coords.items()}
+
+    # if coords == {(47, 30), (29, 59), (56, 35)}:
+    if coords == target:
+        print('=' * 10)
+        print(roff, coff)
+        print('>>>', new_poss)
+        bb = next(
+            (r + roff, c + coff) for r in range(N) for c in range(N) if h[r][c] == V
+        )
+        bb = ','.join(map(str, bb))
+        break
 
 
 # print(len(g))
