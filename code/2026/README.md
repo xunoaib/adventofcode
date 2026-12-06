@@ -7,3 +7,4 @@
 | [Day 3: Foggy Forest](https://adventofcode.com/2026/day/3) | [Code](day03/day03.py) |
 | [Day 4: Perilous Pier](https://adventofcode.com/2026/day/4) | [Code](day04/day04.py) |
 | [Day 5: Rhythmic Factory](https://adventofcode.com/2026/day/5) | [Code](day05/day05.py) |
+| [Day 6: Obscured Airfield](https://adventofcode.com/2026/day/6) | [Code](day06/day06.py) |
