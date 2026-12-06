@@ -23,9 +23,7 @@ def walk_side(corner: int):
     def _walk(x):
         spots = [corner, x]
         while True:
-            x = next(
-                n for n in EDGES[x] if n in SIDES | other_corners and n not in spots
-            )
+            x = next(n for n in EDGES[x] if len(EDGES[n]) < 4 and n not in spots)
             spots.append(x)
             if x in other_corners:
                 break
