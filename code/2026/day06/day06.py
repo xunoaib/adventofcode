@@ -11,114 +11,93 @@ def mdist(p, q):
     return abs(p[0] - q[0]) + abs(p[1] - q[1])
 
 
-aa = bb = None
+EDGES = defaultdict(list)
 
-lines = sys.stdin.read().strip().split('\n')
-
-conn = defaultdict(set)
-
-for line in lines:
+for line in sys.stdin:
     ranges = [[*map(int, r.split('-'))] for r in line.split(',')]
-    a, *bs = map(int, re.split(r'[\-,]', line))
+    src, *tars = map(int, re.split(r'[\-,]', line))
 
-    for b in bs:
-        conn[b].add(a)
-        conn[a].add(b)
+    for tar in tars:
+        EDGES[tar].append(src)
+        EDGES[src].append(tar)
 
-conn = {k: sorted(v) for k, v in conn.items()}
+CORNERS = {src for src, tars in EDGES.items() if len(tars) == 2}
+SIDES = {src for src, tars in EDGES.items() if len(tars) == 3}
 
-corners = {a for a, bs in conn.items() if len(bs) == 2}
-sides = {a for a, bs in conn.items() if len(bs) == 3}
-inner = {a for a, bs in conn.items() if len(bs) == 4}
-
-N = (len(sides) // 4) + 2
-
-cornerconn = {c: conn[c] for c in corners}
+N = (len(SIDES) // 4) + 2
 
 
-def walk(corner: int):
-    a, b = conn[corner]
-    other_corners = corners - {corner}
+def walk_side(corner: int):
+    n1, n2 = EDGES[corner]
+    other_corners = CORNERS - {corner}
 
     def _walk(x):
-
-        seen = {corner, x}
-        a_line = [corner, x]
+        spots = [corner, x]
         while True:
-            x = next(n for n in conn[x] if n in sides | other_corners and n not in seen)
-            seen.add(x)
-            a_line.append(x)
-
+            x = next(
+                n for n in EDGES[x] if n in SIDES | other_corners and n not in spots
+            )
+            spots.append(x)
             if x in other_corners:
                 break
 
-        assert len(a_line) == (len(sides) // 4) + 2, (
-            f'len should be {(len(sides) // 4) + 2}, got {len(a_line)}'
-        )
+        return tuple(spots)
 
-        return tuple(a_line)
-
-    return [_walk(a), _walk(b)]
-
-
-# find full sides
-def find_full_sides():
-    c = sorted(corners)[2]
-    side_paths = walk(c)
-    d = corners - {p[-1] for p in side_paths} - {c}
-    side_paths += walk(d.pop())
-    return side_paths
-
-
-side_paths = find_full_sides()
-
-# g = [[None] * N for _ in range(N)]
-g = {}
+    return [_walk(n1), _walk(n2)]
 
 
 def find_ordered_border():
-    p1, p2, p3, p4 = side_paths
+    # collect all side segments (all four corner -> corner paths)
+    corner1 = sorted(CORNERS)[0]
+    side_segments = walk_side(corner1)
+    corner2 = CORNERS - {path[-1] for path in side_segments} - {corner1}
+    side_segments += walk_side(corner2.pop())
 
-    ps = [p1]
-    psleft = [p2, p3, p4]
+    # arrange/combine segments in the correct sequential order
+    s1, s2, s3, s4 = side_segments
+    segments, left = [s1], [s2, s3, s4]
 
-    while psleft:
-        startc, *_, endc = ps[-1]
-        nextp = next(p for p in psleft if endc in p)
-        psleft.remove(nextp)
+    while left:
+        *_, corner = segments[-1]
+        segment = next(seg for seg in left if corner in seg)
+        left.remove(segment)
 
-        if nextp[0] != endc:
-            nextp = nextp[::-1]
+        if segment[0] != corner:
+            segment = segment[::-1]
 
-        ps.append(nextp)
+        segments.append(segment)
 
-    return ps
+    return segments
 
 
-# place borders
+# assign border values
+
 ps = p1, p2, p3, p4 = find_ordered_border()
+
+g = {}
 
 for r, v in enumerate(p1):
     g[r, 0] = v
 
 for r, v in enumerate(p3[::-1]):
-    g[r, len(p3) - 1] = v
+    g[r, N - 1] = v
 
 for c, v in enumerate(p2):
-    g[len(p3) - 1, c] = v
+    g[N - 1, c] = v
 
 for c, v in enumerate(p4[::-1]):
     g[0, c] = v
 
+# find and apply forced moves
 
-unsolved = set(conn) - set(g.values())
+unsolved = set(EDGES) - set(g.values())
 
 while unsolved:
     forced = set()
 
-    for a in unsolved.copy():
-        nbors = conn[a]
-        if a in g.values():
+    for src in unsolved.copy():
+        nbors = EDGES[src]
+        if src in g.values():
             continue
 
         if sum(n in g.values() for n in nbors) >= 2:
@@ -133,30 +112,22 @@ while unsolved:
             assert len(spots) == 1
 
             if spots:
-                g[spots.pop()] = a
+                g[spots.pop()] = src
 
-            forced.add(a)
-            unsolved.remove(a)
+            forced.add(src)
+            unsolved.remove(src)
 
     if not forced:
         break
 
+part1 = g[N // 2, N // 2]
+
+# convert to matrix
+
 G = [[''] * N for _ in range(N)]
 for r in range(N):
     for c in range(N):
-        v = g.get((r, c), '-')
-        s = f'{v:<4}'
-        # print(s, end=' ')
-        G[r][c] = v
-    # print()
-
-
-r = c = N // 2
-aa = g[r, c]
-
-assert len([(p, v) for p, v in g.items() if -1 in p]) == 0
-
-# h = {p: v for p, v in g.items() if v in (1, 2, 3)}
+        G[r][c] = g.get((r, c), '')
 
 
 def rot(mat, n: int):
@@ -164,10 +135,6 @@ def rot(mat, n: int):
         mat = [list(row) for row in zip(*mat[::-1])]
         n -= 1
     return mat
-
-
-# assert rot(G, 1) != G
-# assert rot(G, 4) == G
 
 
 def hflip(mat):
@@ -187,20 +154,6 @@ def transforms(mat):
         yield rot(mat, n)
         yield rot(hflip(mat), n)
         yield rot(vflip(mat), n)
-        yield rot(hflip(vflip(mat)), n)
-        yield rot(vflip(hflip(mat)), n)
-
-        yield hflip(rot(mat, n))
-        yield hflip(rot(hflip(mat), n))
-        yield hflip(rot(vflip(mat), n))
-        yield hflip(rot(hflip(vflip(mat)), n))
-        yield hflip(rot(vflip(hflip(mat)), n))
-
-        yield vflip(rot(mat, n))
-        yield vflip(rot(hflip(mat), n))
-        yield vflip(rot(vflip(mat), n))
-        yield vflip(rot(hflip(vflip(mat)), n))
-        yield vflip(rot(vflip(hflip(mat)), n))
 
 
 def norm(coords):
@@ -216,6 +169,12 @@ if IS_SAMPLE:
 else:
     REF, V = [(47, 30), (29, 59), (56, 35)], 2026
 
+
+# try all transformations.
+# find the one where relative coord offsets match,
+# then shift into their final position.
+
+part2 = None
 for h in transforms(G):
     coords = {
         (r, c): h[r][c] for r in range(N) for c in range(N) if h[r][c] in (1, 2, 3)
@@ -229,16 +188,16 @@ for h in transforms(G):
         bb = next(
             (r + roff, c + coff) for r in range(N) for c in range(N) if h[r][c] == V
         )
-        bb = ','.join(map(str, bb))
+        part2 = ','.join(map(str, bb))
         break
 
 
-print('part1:', aa)
-print('part2:', bb)
+print('part1:', part1)
+print('part2:', part2)
 
 if IS_SAMPLE:
-    assert aa == 6
-    assert bb == '12,22'
+    assert part1 == 6
+    assert part2 == '12,22'
 else:
-    assert aa == 1582
-    assert bb == '45,38'
+    assert part1 == 1582
+    assert part2 == '45,38'
