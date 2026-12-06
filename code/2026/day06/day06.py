@@ -13,24 +13,22 @@ for line in sys.stdin:
 CORNERS = {src for src, tars in EDGES.items() if len(tars) == 2}
 SIDES = {src for src, tars in EDGES.items() if len(tars) == 3}
 
-N = (len(SIDES) // 4) + 2
+N = len(SIDES) // 4 + 2
 
 
 def walk_side(corner: int):
-    n1, n2 = EDGES[corner]
-    other_corners = CORNERS - {corner}
-
-    def _walk(x):
+    def walk(x):
         spots = [corner, x]
         while True:
             x = next(n for n in EDGES[x] if len(EDGES[n]) < 4 and n not in spots)
             spots.append(x)
-            if x in other_corners:
+            if x in CORNERS - {corner}:
                 break
 
         return tuple(spots)
 
-    return _walk(n1), _walk(n2)
+    a, b = EDGES[corner]
+    return walk(a), walk(b)
 
 
 def find_ordered_border():
