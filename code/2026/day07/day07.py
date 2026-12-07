@@ -1,7 +1,7 @@
 import sys
 from collections import Counter, defaultdict
 from heapq import heappop, heappush
-from itertools import pairwise, permutations, product
+from itertools import combinations, pairwise, permutations, product
 
 from z3 import Int, Solver, sat
 
@@ -9,12 +9,9 @@ aa = bb = None
 
 lines = sys.stdin.read().strip().split('\n')
 
-# s = sys.stdin.read()
-# vs = list(tuple(map(int, s.split(','))))
-
-at = {}
-bt = {}
-fr = {}
+at = []
+bt = []
+fr = []
 
 
 for line in lines:
@@ -22,14 +19,14 @@ for line in lines:
 
     if 'is at' in rest:
         x, y = map(int, rest.split(' ')[2].split(','))
-        at[a] = x, y
+        at.append((a, x, y))
     elif 'is between' in rest:
         *_, b, _, c = rest.split(' ')
-        bt[a] = b, c
+        bt.append((a, b, c))
     elif 'from' in rest:
         _, g, _, b = rest.split(' ')
         xoff, yoff = map(int, g.split(','))
-        fr[a] = b, xoff, yoff
+        fr.append((a, b, xoff, yoff))
     else:
         assert False, line
 
@@ -38,7 +35,7 @@ s = Solver()
 xvars = {}
 yvars = {}
 
-for a, (x, y) in at.items():
+for a, x, y in at:
     zx = xvars.get(a, Int(f'x_{a}'))
     zy = yvars.get(a, Int(f'y_{a}'))
 
@@ -48,7 +45,7 @@ for a, (x, y) in at.items():
     xvars[a] = zx
     yvars[a] = zy
 
-for a, (b, x, y) in fr.items():
+for a, b, x, y in fr:
     zax = xvars.get(a, Int(f'x_{a}'))
     zay = yvars.get(a, Int(f'y_{a}'))
 
@@ -63,7 +60,7 @@ for a, (b, x, y) in fr.items():
     xvars[b] = zbx
     yvars[b] = zby
 
-for a, (b, c) in bt.items():
+for a, b, c in bt:
     zax = xvars.get(a, Int(f'x_{a}'))
     zay = yvars.get(a, Int(f'y_{a}'))
     zbx = xvars.get(b, Int(f'x_{b}'))
@@ -86,12 +83,138 @@ assert s.check() == sat
 m = s.model()
 
 aa = f'{m[xvars["SHOVEL"]].as_long()},{m[yvars["SHOVEL"]].as_long()}'
+# bb = f'{m[xvars["X"]].as_long()},{m[yvars["X"]].as_long()}'
+# print(bb)
 
-print(aa)
+g = {}
 
-# exit()
+for var in set(xvars | yvars):
+    x = m[xvars[var]].as_long()
+    y = m[yvars[var]].as_long()
+    g[x, y] = '#'
 
-grid = {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
+minx = min(x for x, c in g)
+miny = min(y for r, y in g)
+maxy = max(x for x, c in g)
+maxx = max(y for r, y in g)
+
+
+def plot(points):
+    minx = min(x for x, c in points)
+    miny = min(y for r, y in points)
+
+    gnorm = {(x - minx, y - miny) for x, y in points}
+    # gnorm = {(x // 10, y // 10) for x, y in gnorm}
+
+    minx = min(x for x, c in gnorm)
+    miny = min(y for r, y in gnorm)
+    maxy = max(x for x, c in gnorm)
+    maxy = max(y for r, y in gnorm)
+
+    width = maxx - minx + 1
+    height = maxy - miny + 1
+
+    im = Image.new('L', (width, height), 255)
+    for p in gnorm:
+        # print((x, y), p, (width, height))
+        # print(p)
+        im.putpixel(p, 0)
+
+    im.save('output.png')
+    # im.show()
+    # im.close()
+    # exit()
+
+
+points = set(g)
+out = set()
+
+for a, b in combinations(sorted(points), r=2):
+    # print(a, b)
+
+    a, b = sorted([a, b])
+
+    ax, ay = a
+    bx, by = b
+
+    if ax == bx or ay == by:
+        continue
+
+    pois = {(ax, by), (bx, ay)}
+
+    if pois.issubset(points):
+        print('corners', sorted(pois))
+        out |= pois
+
+    xoff = bx - ax
+    yoff = by - ay
+
+    if xoff % 2 or yoff % 2:
+        continue
+
+    # xcent = min(ax, bx) + xoff // 2
+    # ycent = min(ay, by) + yoff // 2
+
+    xcent = ax + xoff // 2
+    ycent = ay + yoff // 2
+
+    cent = xcent, ycent
+
+    if cent in points:
+        # print('cent', cent, a, b)
+        out |= {cent, a, b}
+
+    # pois = {cent, a, b, (ax, by), (bx, ay)}
+
+    # if pois.issubset(points):
+    #     print('yay')
+    #     out |= pois
+
+minx = min(x for x, c in points)
+miny = min(y for r, y in points)
+# gnorm = {(x - minx, y - miny) for x, y in points}
+
+with open('a.csv', 'w') as f:
+    f.write(f'x,y\n')
+    for var in set(xvars | yvars):
+        x = m[xvars[var]].as_long() - minx
+        y = m[yvars[var]].as_long() - miny
+        f.write(f'{x},{y}\n')
+
+
+with open('b.csv', 'w') as f:
+    f.write(f'x,y\n')
+    for x, y in sorted(out):
+        f.write(f'{x},{y}\n')
+
+
+# def find_z3x():
+#
+#     xs = x1, x2, x3, x4, x5 = [Int(f'fx_{i}') for i in range(5)]
+#     ys = y1, y2, y3, y4, y5 = [Int(f'fy_{i}') for i in range(5)]
+#
+#     s.add(x1 == x4)
+#     s.add(x2 == x3)
+#     s.add(y1 == y2)
+#     s.add(y4 == y3)
+#     s.add(x1 < x2)
+#     s.add(x4 < x3)
+#     s.add(y1 > y4)
+#     s.add(y2 > y3)
+#
+#     xmid = x1 + (x2 - x1) / 2
+#     ymid = y4 + (y1 - y4) / 2
+#
+#     s.add()
+
+
+bb = f'{m[xvars["X"]].as_long()},{m[yvars["X"]].as_long()}'
+
+# -214,-467 wrong
+# 6648,15027 wrong
+# 13211,14225 wrong
+
+# assert (6648, 15027) in g
 
 if locals().get('aa') is not None:
     print('part1:', aa)
