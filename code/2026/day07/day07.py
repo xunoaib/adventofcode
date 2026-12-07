@@ -56,11 +56,11 @@ assert s.check() == sat
 
 m = s.model()
 
-aa = f'{m[xvars["SHOVEL"]].as_long()},{m[yvars["SHOVEL"]].as_long()}'
-bb = f'{m[xvars["X"]].as_long()},{m[yvars["X"]].as_long()}'
+part1 = f'{m[xvars["SHOVEL"]].as_long()},{m[yvars["SHOVEL"]].as_long()}'
+part2 = f'{m[xvars["X"]].as_long()},{m[yvars["X"]].as_long()}'
 
-print('part1:', aa)
-print('part2:', bb)
+print('part1:', part1)
+print('part2:', part2)
 
-assert aa == '14381,17240'
-assert bb == '13215,14202'
+assert part1 == '14381,17240'
+assert part2 == '13215,14202'
