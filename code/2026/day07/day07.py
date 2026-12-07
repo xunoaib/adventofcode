@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from heapq import heappop, heappush
 from itertools import combinations, pairwise, permutations, product
 
-from z3 import Int, Solver, sat
+from z3 import Real, Solver, sat
 
 aa = bb = None
 
@@ -36,8 +36,8 @@ xvars = {}
 yvars = {}
 
 for a, x, y in at:
-    zx = xvars.get(a, Int(f'x_{a}'))
-    zy = yvars.get(a, Int(f'y_{a}'))
+    zx = xvars.get(a, Real(f'x_{a}'))
+    zy = yvars.get(a, Real(f'y_{a}'))
 
     s.add(zx == x)
     s.add(zy == y)
@@ -46,11 +46,11 @@ for a, x, y in at:
     yvars[a] = zy
 
 for a, b, x, y in fr:
-    zax = xvars.get(a, Int(f'x_{a}'))
-    zay = yvars.get(a, Int(f'y_{a}'))
+    zax = xvars.get(a, Real(f'x_{a}'))
+    zay = yvars.get(a, Real(f'y_{a}'))
 
-    zbx = xvars.get(b, Int(f'x_{b}'))
-    zby = yvars.get(b, Int(f'y_{b}'))
+    zbx = xvars.get(b, Real(f'x_{b}'))
+    zby = yvars.get(b, Real(f'y_{b}'))
 
     s.add(zax == zbx + x)
     s.add(zay == zby + y)
@@ -61,12 +61,12 @@ for a, b, x, y in fr:
     yvars[b] = zby
 
 for a, b, c in bt:
-    zax = xvars.get(a, Int(f'x_{a}'))
-    zay = yvars.get(a, Int(f'y_{a}'))
-    zbx = xvars.get(b, Int(f'x_{b}'))
-    zby = yvars.get(b, Int(f'y_{b}'))
-    zcx = xvars.get(c, Int(f'x_{c}'))
-    zcy = yvars.get(c, Int(f'y_{c}'))
+    zax = xvars.get(a, Real(f'x_{a}'))
+    zay = yvars.get(a, Real(f'y_{a}'))
+    zbx = xvars.get(b, Real(f'x_{b}'))
+    zby = yvars.get(b, Real(f'y_{b}'))
+    zcx = xvars.get(c, Real(f'x_{c}'))
+    zcy = yvars.get(c, Real(f'y_{c}'))
 
     s.add(zax == zbx + (zcx - zbx) / 2)
     s.add(zay == zby + (zcy - zby) / 2)
@@ -89,8 +89,9 @@ aa = f'{m[xvars["SHOVEL"]].as_long()},{m[yvars["SHOVEL"]].as_long()}'
 g = {}
 
 for var in set(xvars | yvars):
-    x = m[xvars[var]].as_long()
-    y = m[yvars[var]].as_long()
+    x = float(m[xvars[var]].as_decimal(5))
+    y = float(m[yvars[var]].as_decimal(5))
+
     g[x, y] = '#'
 
 minx = min(x for x, c in g)
@@ -177,8 +178,8 @@ miny = min(y for r, y in points)
 with open('a.csv', 'w') as f:
     f.write(f'x,y\n')
     for var in set(xvars | yvars):
-        x = m[xvars[var]].as_long() - minx
-        y = m[yvars[var]].as_long() - miny
+        x = float(m[xvars[var]].as_decimal(5)) - minx
+        y = float(m[yvars[var]].as_decimal(5)) - miny
         f.write(f'{x},{y}\n')
 
 
@@ -190,8 +191,8 @@ with open('b.csv', 'w') as f:
 
 # def find_z3x():
 #
-#     xs = x1, x2, x3, x4, x5 = [Int(f'fx_{i}') for i in range(5)]
-#     ys = y1, y2, y3, y4, y5 = [Int(f'fy_{i}') for i in range(5)]
+#     xs = x1, x2, x3, x4, x5 = [Real(f'fx_{i}') for i in range(5)]
+#     ys = y1, y2, y3, y4, y5 = [Real(f'fy_{i}') for i in range(5)]
 #
 #     s.add(x1 == x4)
 #     s.add(x2 == x3)
