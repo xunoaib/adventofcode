@@ -12,7 +12,13 @@ def step(s: str, n: int):
 
 
 @memory.cache
-def compute(s: str, start: int, length: int):
+def compute_lengths(s: str, start: int, length: int):
+    """
+    Creates a list where each index (step number) corresponds to the total
+    string length at that step.
+
+    For example, if lengths[11] == 71, then the string at step 11 has length 71.
+    """
     lengths = [len(s)]
     tot_len = len(s)
     suffix_len = 1
@@ -25,7 +31,7 @@ def compute(s: str, start: int, length: int):
 
 def step_smart(s: str, start: int, length: int):
 
-    lengths = compute(s, start, length)
+    lengths = compute_lengths(s, start, length)
 
     def get_parent(c_idx: int):
         sl, tl = next((sl, tl) for sl, tl in enumerate(lengths) if tl > c_idx)
