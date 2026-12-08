@@ -48,15 +48,15 @@ while len(seed) < start + length:
     seed = step(seed, i)
     i += 1
 
-aa = ''.join(seed[start + i - 1] for i in range(length))
-print('part1:', aa)
+part1 = ''.join(seed[start + i - 1] for i in range(length))
+print('part1:', part1)
 
-bb = step_smart(seed_orig, start + 100000000000000, length)
-print('part2:', bb)
+part2 = step_smart(seed_orig, start + 100000000000000, length)
+print('part2:', part2)
 
 if seed_orig == 'abcde':
-    assert aa == 'dceacbed'
-    assert bb == 'edebcaac'
+    assert part1 == 'dceacbed'
+    assert part2 == 'edebcaac'
 else:
-    assert aa == 'vhmwnmfnvhmfctvh'
-    assert bb == 'mwnctmhmwnctvhfm'
+    assert part1 == 'vhmwnmfnvhmfctvh'
+    assert part2 == 'mwnctmhmwnctvhfm'
