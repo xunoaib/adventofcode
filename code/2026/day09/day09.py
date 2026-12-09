@@ -2,7 +2,6 @@ import sys
 from collections import Counter, defaultdict
 from heapq import heappop, heappush
 from itertools import pairwise, permutations, product
-from math import prod
 
 
 def neighbors4(r, c):
@@ -56,7 +55,7 @@ def create_candidates():
     return candidates
 
 
-def update_candidates(candidates: dict[tuple[int, int], set[str]]):
+def update_candidates_once(candidates: dict[tuple[int, int], set[str]]):
     candidates = {p: v.copy() for p, v in candidates.items()}
     for p, cands in candidates.items():
         if len(cands) > 1:
@@ -93,22 +92,25 @@ def update_candidates(candidates: dict[tuple[int, int], set[str]]):
             if pl not in grid:
                 candidates[p] -= set('-7J')
 
-    fixed = set()
+    new = set()
     for p, ch in grid.items():
         cands = candidates[p]
         if ch == '.' and len(cands) == 1:
             grid[p] = list(cands)[0]
-            fixed.add(p)
+            new.add(p)
 
-    return candidates, fixed
+    return candidates, new
+
+def update_candidates(candidates):
+    while True:
+        candidates, new = update_candidates(candidates)
+        if not new:
+            return candidates
+
 
 
 candidates = create_candidates()
-
-while True:
-    candidates, fixed = update_candidates(candidates)
-    if not fixed:
-        break
+candidates = update_candidates(candidates)
 
 printg()
 
@@ -124,11 +126,11 @@ if locals().get('aa') is not None:
 
 floating = {p for p, v in grid.items() if v == '.'}
 
-# counts = []
-# for p, cs in candidates.items():
-#     if len(cs) > 1:
-#         print(p, ''.join(sorted(cs)))
-#         counts.append(len(cs))
+counts = []
+for p, cs in candidates.items():
+    if len(cs) > 1:
+        print(str(p).rjust(11), '', ''.join(sorted(cs)))
+        counts.append(len(cs))
 
 # print(prod(counts))
 # exit()
@@ -161,8 +163,31 @@ pools.sort(key=lambda pool: (len(pool), pool))
 print([len(p) for p in pools])
 
 
-def pool_solutions(pool: set[tuple[int, int]]):
-    pass
+# def valid(assignment):
+#     pass
+
+
+def solve_pool(grid: dict[tuple[int, int], str], pool: set[tuple[int, int]]):
+
+    grid = {p: v for p, v in grid.items()}
+    lst = sorted(pool)
+
+    for perm in product(COSTS, repeat=len(pool)):
+        for p, v in zip(lst, perm):
+            grid[p] = v
+
+        cands, fixed = 
+
+    # solutions = []
+    # q = []
+    # def dfs():
+    #     pass
+
+
+for i, p in enumerate(pools):
+    if len(p) < 10:
+        print('solving', i, 'of len', len(p))
+        solve_pool(grid, p)
 
 
 # while True:
