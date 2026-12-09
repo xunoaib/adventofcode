@@ -152,7 +152,7 @@ while True:
     if len(loops) == 1:
         break
 
-    # if loops > 1, then at least one link is wrong
+    # if loops > 1, then at least one link is wrong in each loop
     for loop in loops:
         s.add(Or([E[e] for p in loop for e in links(p) if not set(e) <= loop]))
 
