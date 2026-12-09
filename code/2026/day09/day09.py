@@ -12,7 +12,7 @@ def neighbors4(r, c):
 
 def print_grid(grid):
     for r in range(ROWS):
-        for c in range(ROWS):
+        for c in range(COLS):
             print(grid[r, c], end='')
         print()
     print()
