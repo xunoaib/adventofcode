@@ -114,8 +114,7 @@ printg(grid)
 
 part1 = 0
 for (r, c), v in grid.items():
-    if v not in '#.':
-        part1 += COSTS[v] * (1 + r + 1000 * c)
+    part1 += COSTS.get(v, 0) * (1 + r + 1000 * c)
 
 print('part1:', part1)
 
@@ -165,7 +164,7 @@ for r, c in cells:
         if link((r, c), (r + dr, c + dc)) in on
     }
     v = next(v for v, o in CH_CONN_OFFS.items() if o == offs)
-    part2 += COSTS[v] * (1 + r + 1000 * c)
+    part2 += COSTS.get(v, 0) * (1 + r + 1000 * c)
 
 
 print('part2:', part2)
