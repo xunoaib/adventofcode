@@ -102,7 +102,7 @@ def update_candidates_once(candidates: dict[tuple[int, int], set[str]], grid):
 def update_candidates(candidates, grid):
     while True:
         candidates, new = update_candidates_once(candidates, grid)
-        if not new or any(len(candidates[n]) == 0 for n in new):
+        if not new:
             return candidates
 
 
