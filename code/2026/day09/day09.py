@@ -44,17 +44,23 @@ CH_CONN_OFFS = {
 }
 
 
-def create_candidates(grid):
+def apply_forced_moves(grid):
+    grid = grid.copy()
+
     candidates = {}
     for p, ch in grid.items():
         if ch == '.':
             candidates[p] = set(CH_CONN_OFFS) - {'#'}
         else:
             candidates[p] = {ch}
-    return candidates
+
+    while True:
+        candidates, new = apply_forced_moves_once(candidates, grid)
+        if not new:
+            return grid, candidates
 
 
-def update_candidates_once(candidates: dict[tuple[int, int], set[str]], grid):
+def apply_forced_moves_once(candidates: dict[tuple[int, int], set[str]], grid):
     candidates = {p: v.copy() for p, v in candidates.items()}
     for p, cands in candidates.items():
         if len(cands) > 1:
@@ -90,15 +96,7 @@ def update_candidates_once(candidates: dict[tuple[int, int], set[str]], grid):
     return candidates, new
 
 
-def update_candidates(candidates, grid):
-    while True:
-        candidates, new = update_candidates_once(candidates, grid)
-        if not new:
-            return candidates
-
-
-candidates = create_candidates(grid)
-candidates = update_candidates(candidates, grid)
+grid, _ = apply_forced_moves(grid)
 
 print_grid(grid)
 
