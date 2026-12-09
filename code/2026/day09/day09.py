@@ -1,7 +1,7 @@
 import sys
-from collections import Counter, defaultdict
-from heapq import heappop, heappush
-from itertools import pairwise, permutations, product
+
+import networkx as nx
+from z3 import Bool, Or, PbEq, Solver, is_true
 
 
 def neighbors4(r, c):
@@ -124,76 +124,57 @@ for (r, c), v in grid.items():
 if locals().get('aa') is not None:
     print('part1:', aa)
 
-floating = {p for p, v in grid.items() if v == '.'}
+# each cell links to 2 neighbors, and there is ONLY one loop
 
-counts = []
-for p, cs in candidates.items():
-    if len(cs) > 1:
-        print(str(p).rjust(11), '', ''.join(sorted(cs)))
-        counts.append(len(cs))
-
-# print(prod(counts))
-# exit()
+cells = {p for p, v in grid.items() if v != '#'}
 
 
-def explore_open(r, c):
-    assert grid.get((r, c)) == '.'
-    q = [(r, c)]
-    seen = {(r, c)}
-    while q:
-        p = q.pop(0)
-        for n in neighbors4(*p):
-            if grid.get(n) == '.' and n not in seen:
-                seen.add(n)
-                q.append(n)
-    return seen
+def link(p, n):
+    return min(p, n), max(p, n)
 
 
-seen = {}
-pools = []
-while floating:
-    p = floating.pop()
-    pool = explore_open(*p)
-    floating -= pool
-    seen |= {p: len(pools) for p in pool}
-    pools.append(pool)
-
-pools.sort(key=lambda pool: (len(pool), pool))
-
-print([len(p) for p in pools])
+def links(p):
+    return [link(p, n) for n in neighbors4(*p) if n in cells]
 
 
-# def valid(assignment):
-#     pass
+E = {e: Bool(str(e)) for p in cells for e in links(p)}
+s = Solver()
+for r, c in cells:
+    # enforce exactly two connections to other traces
+    s.add(PbEq([(E[e], 1) for e in links((r, c))], 2))
+    if grid[r, c] != '.':
+        for dr, dc in CH_CONN_OFFS[grid[r, c]]:
+            s.add(E[link((r, c), (r + dr, c + dc))])
 
+while True:
+    s.check()
 
-def solve_pool(grid: dict[tuple[int, int], str], pool: set[tuple[int, int]]):
-    lst = sorted(pool)
+    # extract all connections
+    on = {e for e, v in E.items() if is_true(s.model()[v])}
 
-    for perm in product(COSTS, repeat=len(pool)):
-        g = {p: v for p, v in grid.items()}
-        for p, v in zip(lst, perm):
-            g[p] = v
+    # count loops
+    loops = list(nx.connected_components(nx.Graph(on)))
+    print(len(loops), 'loops')
+    if len(loops) == 1:
+        break
 
-        cands = update_candidates(candidates, g)
-        if not any(len(cs) == 0 for cs in cands.values()):
-            printg(g)
+    # if loops > 1, then at least one link is wrong
+    for loop in loops:
+        s.add(Or([E[e] for p in loop for e in links(p) if not set(e) <= loop]))
 
-    # solutions = []
-    # q = []
-    # def dfs():
-    #     pass
-
-
-for i, p in enumerate(pools):
-    # if len(p) < 10:
-    if len(p):
-        print('solving', i, 'of len', len(p))
-        solve_pool(grid, p)
+bb = 0
+for r, c in cells:
+    offs = {
+        (dr, dc)
+        for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]
+        if link((r, c), (r + dr, c + dc)) in on
+    }
+    v = next(v for v, o in CH_CONN_OFFS.items() if o == offs)
+    bb += COSTS[v] * (1 + r + 1000 * c)
 
 
 if locals().get('bb') is not None:
     print('part2:', bb)
 
-# assert aa == 7917554176
-# assert bb == 0
+assert aa == 7917554176
+assert bb == 8650695882
