@@ -3,12 +3,14 @@ import sys
 import networkx as nx
 from z3 import Bool, Or, PbEq, Solver, is_true
 
+DIRS4 = U, R, D, L = (-1, 0), (0, 1), (1, 0), (0, -1)
+
 
 def neighbors4(r, c):
-    return {(r + dr, c + dc) for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]}
+    return {(r + dr, c + dc) for dr, dc in DIRS4}
 
 
-def printg(grid):
+def print_grid(grid):
     for r in range(ROWS):
         for c in range(ROWS):
             print(grid[r, c], end='')
@@ -16,12 +18,11 @@ def printg(grid):
     print()
 
 
-lines = sys.stdin.read().strip().split('\n')
-
+lines = [line.strip() for line in sys.stdin]
 grid = {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
 
-ROWS = max(r for r, c in grid) + 1
-COLS = max(c for r, c in grid) + 1
+ROWS = max(r for r, _ in grid) + 1
+COLS = max(c for _, c in grid) + 1
 
 COSTS = {
     '|': 2,
@@ -33,12 +34,12 @@ COSTS = {
 }
 
 CH_CONN_OFFS = {
-    'F': {(0 + 1, 0), (0, 0 + 1)},
-    '7': {(0 + 1, 0), (0, 0 - 1)},
-    'L': {(0 - 1, 0), (0, 0 + 1)},
-    'J': {(0 - 1, 0), (0, 0 - 1)},
-    '|': {(0 - 1, 0), (0 + 1, 0)},
-    '-': {(0, 0 - 1), (0, 0 + 1)},
+    'F': {D, R},
+    '7': {D, L},
+    'L': {U, R},
+    'J': {U, L},
+    '|': {U, D},
+    '-': {L, R},
     '#': set(),
 }
 
@@ -58,9 +59,7 @@ def update_candidates_once(candidates: dict[tuple[int, int], set[str]], grid):
     for p, cands in candidates.items():
         if len(cands) > 1:
             r, c = p
-            pu, pr, pd, pl = [
-                (r + dr, c + dc) for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]
-            ]
+            pu, pr, pd, pl = [(r + dr, c + dc) for dr, dc in DIRS4]
 
             if grid.get(pu) in list('|7F'):
                 candidates[p] &= set('|JL')
@@ -110,11 +109,9 @@ def update_candidates(candidates, grid):
 candidates = create_candidates(grid)
 candidates = update_candidates(candidates, grid)
 
-printg(grid)
+print_grid(grid)
 
-part1 = 0
-for (r, c), v in grid.items():
-    part1 += COSTS.get(v, 0) * (1 + r + 1000 * c)
+part1 = sum(COSTS.get(v, 0) * (1 + r + 1000 * c) for (r, c), v in grid.items())
 
 print('part1:', part1)
 
@@ -156,16 +153,11 @@ while True:
     for loop in loops:
         s.add(Or([E[e] for p in loop for e in links(p) if not set(e) <= loop]))
 
-part2 = 0
 for r, c in cells:
-    offs = {
-        (dr, dc)
-        for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]
-        if link((r, c), (r + dr, c + dc)) in on
-    }
-    v = next(v for v, o in CH_CONN_OFFS.items() if o == offs)
-    part2 += COSTS.get(v, 0) * (1 + r + 1000 * c)
+    offs = {(dr, dc) for dr, dc in DIRS4 if link((r, c), (r + dr, c + dc)) in on}
+    grid[r, c] = next(v for v, o in CH_CONN_OFFS.items() if o == offs)
 
+part2 = sum(COSTS.get(v, 0) * (1 + r + 1000 * c) for (r, c), v in grid.items())
 
 print('part2:', part2)
 
