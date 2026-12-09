@@ -16,8 +16,6 @@ def printg(grid):
     print()
 
 
-aa = bb = None
-
 lines = sys.stdin.read().strip().split('\n')
 
 grid = {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
@@ -116,13 +114,12 @@ printg(grid)
 
 costs = {}
 
-aa = 0
+part1 = 0
 for (r, c), v in grid.items():
     if v not in '#.':
-        aa += COSTS[v] * (1 + r + 1000 * c)
+        part1 += COSTS[v] * (1 + r + 1000 * c)
 
-if locals().get('aa') is not None:
-    print('part1:', aa)
+print('part1:', part1)
 
 # each cell links to 2 neighbors, and there is ONLY one loop
 
@@ -162,7 +159,7 @@ while True:
     for loop in loops:
         s.add(Or([E[e] for p in loop for e in links(p) if not set(e) <= loop]))
 
-bb = 0
+part2 = 0
 for r, c in cells:
     offs = {
         (dr, dc)
@@ -170,11 +167,10 @@ for r, c in cells:
         if link((r, c), (r + dr, c + dc)) in on
     }
     v = next(v for v, o in CH_CONN_OFFS.items() if o == offs)
-    bb += COSTS[v] * (1 + r + 1000 * c)
+    part2 += COSTS[v] * (1 + r + 1000 * c)
 
 
-if locals().get('bb') is not None:
-    print('part2:', bb)
+print('part2:', part2)
 
-assert aa == 7917554176
-assert bb == 8650695882
+assert part1 == 7917554176
+assert part2 == 8650695882
