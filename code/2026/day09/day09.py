@@ -70,23 +70,14 @@ def update_candidates_once(candidates: dict[tuple[int, int], set[str]], grid):
             if grid.get(pl) in list('-LF'):
                 candidates[p] &= set('-7J')
 
-            if grid.get(pu) in list('-#LJ'):
+            if grid.get(pu, '#') in list('-#LJ'):
                 candidates[p] -= set('|LJ')
-            if grid.get(pd) in list('-#F7'):
+            if grid.get(pd, '#') in list('-#F7'):
                 candidates[p] -= set('|F7')
 
-            if grid.get(pr) in list('|#LF'):
+            if grid.get(pr, '#') in list('|#LF'):
                 candidates[p] -= set('-LF')
-            if grid.get(pl) in list('|#7J'):
-                candidates[p] -= set('-7J')
-
-            if pu not in grid:
-                candidates[p] -= set('|LJ')
-            if pr not in grid:
-                candidates[p] -= set('-FL')
-            if pd not in grid:
-                candidates[p] -= set('|F7')
-            if pl not in grid:
+            if grid.get(pl, '#') in list('|#7J'):
                 candidates[p] -= set('-7J')
 
     new = set()
