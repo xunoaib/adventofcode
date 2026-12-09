@@ -112,8 +112,6 @@ candidates = update_candidates(candidates, grid)
 
 printg(grid)
 
-costs = {}
-
 part1 = 0
 for (r, c), v in grid.items():
     if v not in '#.':
