@@ -8,7 +8,7 @@ def neighbors4(r, c):
     return {(r + dr, c + dc) for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]}
 
 
-def printg():
+def printg(grid):
     for r in range(ROWS):
         for c in range(ROWS):
             print(grid[r, c], end='')
@@ -45,7 +45,7 @@ CH_CONN_OFFS = {
 }
 
 
-def create_candidates():
+def create_candidates(grid):
     candidates = {}
     for p, ch in grid.items():
         if ch == '.':
@@ -55,7 +55,7 @@ def create_candidates():
     return candidates
 
 
-def update_candidates_once(candidates: dict[tuple[int, int], set[str]]):
+def update_candidates_once(candidates: dict[tuple[int, int], set[str]], grid):
     candidates = {p: v.copy() for p, v in candidates.items()}
     for p, cands in candidates.items():
         if len(cands) > 1:
@@ -101,18 +101,18 @@ def update_candidates_once(candidates: dict[tuple[int, int], set[str]]):
 
     return candidates, new
 
-def update_candidates(candidates):
+
+def update_candidates(candidates, grid):
     while True:
-        candidates, new = update_candidates(candidates)
-        if not new:
+        candidates, new = update_candidates_once(candidates, grid)
+        if not new or any(len(candidates[n]) == 0 for n in new):
             return candidates
 
 
+candidates = create_candidates(grid)
+candidates = update_candidates(candidates, grid)
 
-candidates = create_candidates()
-candidates = update_candidates(candidates)
-
-printg()
+printg(grid)
 
 costs = {}
 
@@ -168,15 +168,16 @@ print([len(p) for p in pools])
 
 
 def solve_pool(grid: dict[tuple[int, int], str], pool: set[tuple[int, int]]):
-
-    grid = {p: v for p, v in grid.items()}
     lst = sorted(pool)
 
     for perm in product(COSTS, repeat=len(pool)):
+        g = {p: v for p, v in grid.items()}
         for p, v in zip(lst, perm):
-            grid[p] = v
+            g[p] = v
 
-        cands, fixed = 
+        cands = update_candidates(candidates, g)
+        if not any(len(cs) == 0 for cs in cands.values()):
+            printg(g)
 
     # solutions = []
     # q = []
@@ -185,15 +186,11 @@ def solve_pool(grid: dict[tuple[int, int], str], pool: set[tuple[int, int]]):
 
 
 for i, p in enumerate(pools):
-    if len(p) < 10:
+    # if len(p) < 10:
+    if len(p):
         print('solving', i, 'of len', len(p))
         solve_pool(grid, p)
 
-
-# while True:
-#     fixed = update_candidates()
-#     if not fixed:
-#         break
 
 if locals().get('bb') is not None:
     print('part2:', bb)
