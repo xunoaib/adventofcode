@@ -2,6 +2,7 @@ import sys
 from collections import Counter, defaultdict
 from heapq import heappop, heappush
 from itertools import pairwise, permutations, product
+from math import prod
 
 
 def neighbors4(r, c):
@@ -25,12 +26,14 @@ grid = {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
 ROWS = max(r for r, c in grid) + 1
 COLS = max(c for r, c in grid) + 1
 
-
-wall = {p for p, ch in grid.items() if ch == '#'}
-damaged = {p for p, ch in grid.items() if ch == '.'}
-vert = {p for p, ch in grid.items() if ch == '|'}
-horiz = {p for p, ch in grid.items() if ch == '-'}
-
+COSTS = {
+    '|': 2,
+    '-': 3,
+    'F': 5,
+    '7': 7,
+    'L': 11,
+    'J': 13,
+}
 
 CH_CONN_OFFS = {
     'F': {(0 + 1, 0), (0, 0 + 1)},
@@ -43,96 +46,6 @@ CH_CONN_OFFS = {
 }
 
 
-def find_conns():
-
-    conns = defaultdict(set)
-
-    for (r, c), v in grid.items():
-        if v == 'F':
-            offs = [(r + 1, c), (r, c + 1)]
-        elif v == '7':
-            offs = [(r + 1, c), (r, c - 1)]
-        elif v == 'L':
-            offs = [(r - 1, c), (r, c + 1)]
-        elif v == 'J':
-            offs = [(r - 1, c), (r, c - 1)]
-        elif v == '|':
-            offs = [(r - 1, c), (r + 1, c)]
-        elif v == '-':
-            offs = [(r, c - 1), (r, c + 1)]
-        elif v == '#':
-            # possible = {n for n in neighbors4(r,c) if n in g and }
-            continue
-        elif v == '.':
-            continue
-        else:
-            assert False, v
-
-        for o in offs:
-            conns[o].add((r, c))
-
-    return conns
-
-
-def fill_moves():
-
-    added = set()
-
-    for p, ns in conns.items():
-        if len(ns) == 2 and grid[p] == '.':
-            r, c = r1, c1 = p
-            offs = {(r2 - r1, c2 - c1) for r2, c2 in ns}
-
-            if offs == {(0 + 1, 0), (0, 0 + 1)}:
-                v = 'F'
-            elif offs == {(0 + 1, 0), (0, 0 - 1)}:
-                v = '7'
-            elif offs == {(0 - 1, 0), (0, 0 + 1)}:
-                v = 'L'
-            elif offs == {(0 - 1, 0), (0, 0 - 1)}:
-                v = 'J'
-            elif offs == {(0 - 1, 0), (0 + 1, 0)}:
-                v = '|'
-            elif offs == {(0, 0 - 1), (0, 0 + 1)}:
-                v = '-'
-            else:
-                print('sheeeeet', offs)
-                exit()
-            grid[p] = v
-            added.add(p)
-
-    # force corner moves
-
-    for p, v in grid.items():
-        r, c = p
-        if v == '.':
-            # ns = {n for n in neighbors4(*p) if n in grid and grid[n] != '#'}
-            ns = set()
-            pu, pr, pd, pl = [
-                (r + dr, c + dc) for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]
-            ]
-            if grid.get(pu) in list('7|F'):
-                ns.add(pu)
-            if grid.get(pr) in list('7J-'):
-                ns.add(pr)
-            if grid.get(pd) in list('|LJ'):
-                ns.add(pd)
-            if grid.get(pl) in list('L-F'):
-                ns.add(pl)
-
-            print(p, ns)
-
-    return added
-
-
-# while True:
-#     conns = find_conns()
-#     added = fill_moves()
-#     print('added', len(added))
-#     if not added:
-#         break
-
-
 def create_candidates():
     candidates = {}
     for p, ch in grid.items():
@@ -143,7 +56,8 @@ def create_candidates():
     return candidates
 
 
-def update_candidates():
+def update_candidates(candidates: dict[tuple[int, int], set[str]]):
+    candidates = {p: v.copy() for p, v in candidates.items()}
     for p, cands in candidates.items():
         if len(cands) > 1:
             r, c = p
@@ -186,26 +100,17 @@ def update_candidates():
             grid[p] = list(cands)[0]
             fixed.add(p)
 
-    return fixed
+    return candidates, fixed
 
 
 candidates = create_candidates()
 
 while True:
-    fixed = update_candidates()
+    candidates, fixed = update_candidates(candidates)
     if not fixed:
         break
 
 printg()
-
-COSTS = {
-    '|': 2,
-    '-': 3,
-    'F': 5,
-    '7': 7,
-    'L': 11,
-    'J': 13,
-}
 
 costs = {}
 
@@ -217,8 +122,56 @@ for (r, c), v in grid.items():
 if locals().get('aa') is not None:
     print('part1:', aa)
 
+floating = {p for p, v in grid.items() if v == '.'}
+
+# counts = []
+# for p, cs in candidates.items():
+#     if len(cs) > 1:
+#         print(p, ''.join(sorted(cs)))
+#         counts.append(len(cs))
+
+# print(prod(counts))
+# exit()
+
+
+def explore_open(r, c):
+    assert grid.get((r, c)) == '.'
+    q = [(r, c)]
+    seen = {(r, c)}
+    while q:
+        p = q.pop(0)
+        for n in neighbors4(*p):
+            if grid.get(n) == '.' and n not in seen:
+                seen.add(n)
+                q.append(n)
+    return seen
+
+
+seen = {}
+pools = []
+while floating:
+    p = floating.pop()
+    pool = explore_open(*p)
+    floating -= pool
+    seen |= {p: len(pools) for p in pool}
+    pools.append(pool)
+
+pools.sort(key=lambda pool: (len(pool), pool))
+
+print([len(p) for p in pools])
+
+
+def pool_solutions(pool: set[tuple[int, int]]):
+    pass
+
+
+# while True:
+#     fixed = update_candidates()
+#     if not fixed:
+#         break
+
 if locals().get('bb') is not None:
     print('part2:', bb)
 
-# assert aa == 0
+# assert aa == 7917554176
 # assert bb == 0
