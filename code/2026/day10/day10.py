@@ -17,7 +17,7 @@ def solve1(lines: list[str]):
     shelters = {p for p, ch in grid.items() if ch in 'S'}
 
     counts = []
-    robot_shelters = {}
+    robot_shelters = {}  # setup for part 2
 
     for robot in sorted(robots):
         q = [(g := 0, robot)]
@@ -76,7 +76,7 @@ def solve2(lines: list[str], robot_shelters: dict[tuple[int, int], tuple[int, in
 
         for newbots in zip(*[neighbors4(*p) for p in robots]):
             newbots = tuple(
-                (new if new in paths else old) for old, new in zip(robots, newbots)
+                new if new in paths else old for old, new in zip(robots, newbots)
             )
             if newbots not in seen:
                 seen[newbots] = g + 1
