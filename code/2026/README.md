@@ -11,3 +11,4 @@
 | [Day 7: Lava Flows](https://adventofcode.com/2026/day/7) | [Code](day07/day07.py) |
 | [Day 8: Word Pass](https://adventofcode.com/2026/day/8) | [Code](day08/day08.py) |
 | [Day 9: Peaceful Parlor](https://adventofcode.com/2026/day/9) | [Code](day09/day09.py) |
+| [Day 10: Icy Expanse](https://adventofcode.com/2026/day/10) | [Code](day10/day10.py) |
