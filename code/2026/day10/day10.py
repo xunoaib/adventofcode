@@ -81,18 +81,31 @@ def sim2(
     exit()
 
 
+def all_shortest_paths_from(grid, paths, shelter):
+    q = [(0, shelter)]
+    costs = {shelter: 0}
+    while q:
+        g, p = q.pop(0)
+        for n in neighbors4(*p):
+            if n in paths and n not in costs:
+                costs[n] = g + 1
+                q.append((g + 1, n))
+    return costs
+
+
 def solve2(lines: list[str], robot_shelters: dict[tuple[int, int], tuple[int, int]]):
 
-    def mdist(src, tar):
-        return abs(src[0] - tar[0]) + abs(src[1] - tar[1])
-
     def h(robots: tuple[tuple[int, int]]):
-        return max(mdist(s, t) for s, t in zip(robots, shelters))
+        return max(shortest_paths[p] for p in robots)
 
     grid = {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
     paths = {p for p, ch in grid.items() if ch in '@.S'}
     robots = tuple(sorted(p for p, ch in grid.items() if ch in '@'))
     shelters = tuple(robot_shelters[p] for p in robots)
+
+    shortest_paths = {}
+    for shelter in shelters:
+        shortest_paths |= all_shortest_paths_from(grid, paths, shelter)
 
     q = [(h(robots), 0, robots, '')]
     seen = {robots: 0}
