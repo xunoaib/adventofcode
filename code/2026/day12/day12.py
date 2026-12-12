@@ -1,16 +1,14 @@
 import sys
-from collections import Counter, defaultdict
-from heapq import heappop, heappush
-from itertools import batched, pairwise, permutations, product
+from itertools import batched
 
 DIRS4 = U, R, D, L = (-1, 0), (0, 1), (1, 0), (0, -1)
 
 
 def print_grid(grid):
-    minr = min(r for r, c in grid)
-    minc = min(c for r, c in grid)
-    maxr = max(r for r, c in grid)
-    maxc = max(c for r, c in grid)
+    minr = min(r for r, _ in grid)
+    minc = min(c for _, c in grid)
+    maxr = max(r for r, _ in grid)
+    maxc = max(c for _, c in grid)
 
     for r in range(minr, maxr + 1):
         for c in range(minc, maxc + 1):
@@ -37,6 +35,14 @@ def explore(start: tuple[int, int], grid: dict[tuple[int, int], str]):
                 costs[n] = c
                 q.append((c + 1, n))
     return costs
+
+
+def expand(room: str):
+    g = {}
+    for (rr, rc), rch in RECURSIVE[room].items():
+        for (mr, mc), mch in MUNDANE[rch].items():
+            g[rr * ROWS + mr, rc * COLS + mc] = mch
+    return g
 
 
 aa = bb = None
@@ -88,39 +94,19 @@ def reachable0(room: str):
     for e in edge_spots:
         all_costs = explore(e, MUNDANE[room])
         edge_costs = {k: all_costs[k] for k in EDGES - {e} if k in all_costs}
-        norm_costs = {COORD0_DIR[p]: cost for p, cost in edge_costs.items()}
-        norm_e = COORD0_DIR[e]
-        reachable[norm_e] = norm_costs
+        reachable[COORD0_DIR[e]] = {
+            COORD0_DIR[p]: cost for p, cost in edge_costs.items()
+        }
     return reachable
-
-
-REACHABLE = {room: reachable0(room) for room in ROOMS}
-
-__import__('pprint').pprint(REACHABLE)
-exit()
-
-# starting = set()
-# room = REACHABLE['T']
-# print(room)
-# exit()
-# for r in range(ROWS):
-#     print(room[r, 0])
-
-
-def expand(room: str):
-    g = {}
-    for (rr, rc), rch in RECURSIVE[room].items():
-        for (mr, mc), mch in MUNDANE[rch].items():
-            g[rr * ROWS + mr, rc * COLS + mc] = mch
-    return g
 
 
 # find the shortest paths to get between different edges of a 1-step recursively expanded room (361 x 361).
 # i.e. expand every cell in room T to its mundane room layout.
-
-
 def reachable1(room: str):
     reachable = {}
+
+
+REACHABLE = {room: reachable0(room) for room in ROOMS}
 
 
 g = expand('T')
