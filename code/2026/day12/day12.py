@@ -43,7 +43,7 @@ aa = bb = None
 
 groups = sys.stdin.read().strip().split('\n\n')
 
-recursive: dict[str, dict[tuple[int, int], str]] = {}
+RECURSIVE: dict[str, dict[tuple[int, int], str]] = {}
 MUNDANE: dict[str, dict[tuple[int, int], str]] = {}
 
 ROOMS = []
@@ -52,18 +52,17 @@ rows = cols = 0
 for room, rec, mun in batched(groups, 3):
     room = room.split('"')[1]
     ROOMS.append(room)
-    recursive[room] = lines_to_grid(rec.strip().split('\n'))
+    RECURSIVE[room] = lines_to_grid(rec.strip().split('\n'))
     MUNDANE[room] = lines_to_grid(mun.strip().split('\n'))
 
     lines = mun.strip().split('\n')
     rows = len(lines)
     cols = len(lines[0])
 
-assert rows and cols
-
 ROWS = rows
 COLS = cols
 
+# full set of level 0 border coordinates
 EDGES = (
     (U_EDGE := {(0, c) for c in range(COLS)})
     | (D_EDGE := {(ROWS - 1, c) for c in range(COLS)})
@@ -71,7 +70,8 @@ EDGES = (
     | (R_EDGE := {(r, COLS - 1) for r in range(ROWS)})
 )
 
-COORD_DIR = (
+# maps each level 0 border coordinate to its corresponding orthogonal offset (p => U/D/L/R)
+COORD0_DIR = (
     {p: U for p in U_EDGE}
     | {p: D for p in D_EDGE}
     | {p: L for p in L_EDGE}
@@ -88,8 +88,8 @@ def reachable0(room: str):
     for e in edge_spots:
         all_costs = explore(e, MUNDANE[room])
         edge_costs = {k: all_costs[k] for k in EDGES - {e} if k in all_costs}
-        norm_costs = {COORD_DIR[p]: cost for p, cost in edge_costs.items()}
-        norm_e = COORD_DIR[e]
+        norm_costs = {COORD0_DIR[p]: cost for p, cost in edge_costs.items()}
+        norm_e = COORD0_DIR[e]
         reachable[norm_e] = norm_costs
     return reachable
 
@@ -109,7 +109,7 @@ exit()
 
 def expand(room: str):
     g = {}
-    for (rr, rc), rch in recursive[room].items():
+    for (rr, rc), rch in RECURSIVE[room].items():
         for (mr, mc), mch in MUNDANE[rch].items():
             g[rr * ROWS + mr, rc * COLS + mc] = mch
     return g
