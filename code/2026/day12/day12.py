@@ -44,7 +44,7 @@ aa = bb = None
 groups = sys.stdin.read().strip().split('\n\n')
 
 recursive: dict[str, dict[tuple[int, int], str]] = {}
-mundane: dict[str, dict[tuple[int, int], str]] = {}
+MUNDANE: dict[str, dict[tuple[int, int], str]] = {}
 
 ROOMS = []
 
@@ -53,7 +53,7 @@ for room, rec, mun in batched(groups, 3):
     room = room.split('"')[1]
     ROOMS.append(room)
     recursive[room] = lines_to_grid(rec.strip().split('\n'))
-    mundane[room] = lines_to_grid(mun.strip().split('\n'))
+    MUNDANE[room] = lines_to_grid(mun.strip().split('\n'))
 
     lines = mun.strip().split('\n')
     rows = len(lines)
@@ -79,22 +79,25 @@ COORD_DIR = (
 )
 
 
-REACHABLE = {}
+def reachable0(room: str):
+    """Find the shortest paths between mundane borders (level 0: unexpanded room)"""
+    edge_spots = EDGES & set(p for p, v in MUNDANE[room].items() if v == '.')
+    assert len(edge_spots) == 4
 
-for room in ROOMS:
-    espots = EDGES & set(p for p, v in mundane[room].items() if v == '.')
-    assert len(espots) == 4
+    reachable = {}
+    for e in edge_spots:
+        all_costs = explore(e, MUNDANE[room])
+        edge_costs = {k: all_costs[k] for k in EDGES - {e} if k in all_costs}
+        norm_costs = {COORD_DIR[p]: cost for p, cost in edge_costs.items()}
+        norm_e = COORD_DIR[e]
+        reachable[norm_e] = norm_costs
+    return reachable
 
-    REACHABLE[room] = reachable = {}
-    for e in espots:
-        costs = explore(e, mundane[room])
-        edges = {k: costs[k] for k in EDGES - {e} if k in costs}
-        edges = {COORD_DIR[p]: cost for p, cost in edges.items()}
-        e = COORD_DIR[e]
-        reachable[e] = edges
 
-# __import__('pprint').pprint(REACHABLE)
-# exit()
+REACHABLE = {room: reachable0(room) for room in ROOMS}
+
+__import__('pprint').pprint(REACHABLE)
+exit()
 
 # starting = set()
 # room = REACHABLE['T']
@@ -107,9 +110,17 @@ for room in ROOMS:
 def expand(room: str):
     g = {}
     for (rr, rc), rch in recursive[room].items():
-        for (mr, mc), mch in mundane[rch].items():
+        for (mr, mc), mch in MUNDANE[rch].items():
             g[rr * ROWS + mr, rc * COLS + mc] = mch
     return g
+
+
+# find the shortest paths to get between different edges of a 1-step recursively expanded room (361 x 361).
+# i.e. expand every cell in room T to its mundane room layout.
+
+
+def reachable1(room: str):
+    reachable = {}
 
 
 g = expand('T')
