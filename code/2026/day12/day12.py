@@ -32,7 +32,7 @@ def explore(start: tuple[int, int], grid: dict[tuple[int, int], str]):
         c, p = q.pop(0)
         for n in neighbors4(*p):
             if grid.get(n) == '.' and n not in costs:
-                costs[n] = c
+                costs[n] = c + 1
                 q.append((c + 1, n))
     return costs
 
