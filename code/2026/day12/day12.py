@@ -6,6 +6,19 @@ from itertools import batched, pairwise, permutations, product
 DIRS4 = U, R, D, L = (-1, 0), (0, 1), (1, 0), (0, -1)
 
 
+def print_grid(grid):
+    minr = min(r for r, c in grid)
+    minc = min(c for r, c in grid)
+    maxr = max(r for r, c in grid)
+    maxc = max(c for r, c in grid)
+
+    for r in range(minr, maxr + 1):
+        for c in range(minc, maxc + 1):
+            print(grid[r, c], end='')
+        print()
+    print()
+
+
 def lines_to_grid(lines: list[str]):
     return {(r, c): ch for r, line in enumerate(lines) for c, ch in enumerate(line)}
 
@@ -30,8 +43,8 @@ aa = bb = None
 
 groups = sys.stdin.read().strip().split('\n\n')
 
-recursive = {}
-mundane = {}
+recursive: dict[str, dict[tuple[int, int], str]] = {}
+mundane: dict[str, dict[tuple[int, int], str]] = {}
 
 ROOMS = []
 
@@ -80,27 +93,31 @@ for room in ROOMS:
         e = COORD_DIR[e]
         reachable[e] = edges
 
-__import__('pprint').pprint(REACHABLE)
-exit()
+# __import__('pprint').pprint(REACHABLE)
+# exit()
 
-starting = set()
-
-room = REACHABLE['T']
-print(room)
-exit()
-for r in range(ROWS):
-    print(room[r, 0])
-
-exit()
+# starting = set()
+# room = REACHABLE['T']
+# print(room)
+# exit()
+# for r in range(ROWS):
+#     print(room[r, 0])
 
 
-def expand(g: dict[tuple[int, int], str]):
-    pass
+def expand(room: str):
+    g = {}
+    for (rr, rc), rch in recursive[room].items():
+        for (mr, mc), mch in mundane[rch].items():
+            g[rr * ROWS + mr, rc * COLS + mc] = mch
+    return g
 
 
-g = recursive['T']
-for _ in range(8):
-    g = expand(g)
+g = expand('T')
+print_grid(g)
+
+# g = recursive['T']
+# for _ in range(8):
+#     g = expand(g)
 
 
 if locals().get('aa') is not None:
