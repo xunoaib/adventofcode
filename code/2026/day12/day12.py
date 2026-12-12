@@ -15,15 +15,15 @@ def neighbors4(r, c):
 
 
 def explore(start: tuple[int, int], grid: dict[tuple[int, int], str]):
-    q = [start]
-    seen = {start}
+    q = [(0, start)]
+    costs = {start: 0}
     while q:
-        p = q.pop()
+        c, p = q.pop(0)
         for n in neighbors4(*p):
-            if grid.get(n) == '.' and n not in seen:
-                seen.add(n)
-                q.append(n)
-    return seen
+            if grid.get(n) == '.' and n not in costs:
+                costs[n] = c
+                q.append((c + 1, n))
+    return costs
 
 
 aa = bb = None
@@ -74,12 +74,22 @@ for room in ROOMS:
 
     REACHABLE[room] = reachable = {}
     for e in espots:
-        edges = EDGES & explore(e, mundane[room]) - {e}
-        edges = {COORD_DIR[p] for p in edges}
+        costs = explore(e, mundane[room])
+        edges = {k: costs[k] for k in EDGES - {e} if k in costs}
+        edges = {COORD_DIR[p]: cost for p, cost in edges.items()}
         e = COORD_DIR[e]
         reachable[e] = edges
 
 __import__('pprint').pprint(REACHABLE)
+exit()
+
+starting = set()
+
+room = REACHABLE['T']
+print(room)
+exit()
+for r in range(ROWS):
+    print(room[r, 0])
 
 exit()
 
