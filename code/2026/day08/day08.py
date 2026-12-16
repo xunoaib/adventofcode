@@ -2,12 +2,12 @@ from joblib import Memory
 
 memory = Memory('cache')
 
-seed = seed_orig = input().split()[-1]
+seed = seed1 = input().split()[-1]
 start = int(input().split()[-1])
 length = int(input().split()[-1])
 
 
-def step(s: str, n: int):
+def step_naive(s: str, n: int):
     return s + ''.join(s[(n + i - 1) % len(s)] for i in range(n))[::-1]
 
 
@@ -50,17 +50,17 @@ def step_smart(s: str, start: int, length: int):
 
 
 i = 1
-while len(seed) < start + length:
-    seed = step(seed, i)
+while len(seed1) < start + length:
+    seed1 = step_naive(seed1, i)
     i += 1
 
-part1 = ''.join(seed[start + i - 1] for i in range(length))
+part1 = ''.join(seed1[start + i - 1] for i in range(length))
 print('part1:', part1)
 
-part2 = step_smart(seed_orig, start + 100000000000000, length)
+part2 = step_smart(seed, start + 100000000000000, length)
 print('part2:', part2)
 
-if seed_orig == 'abcde':
+if seed == 'abcde':
     assert part1 == 'dceacbed'
     assert part2 == 'edebcaac'
 else:
