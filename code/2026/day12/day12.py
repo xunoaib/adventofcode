@@ -1,4 +1,5 @@
 import sys
+from collections import defaultdict
 from itertools import batched
 
 DIRS4 = U, R, D, L = (-1, 0), (0, 1), (1, 0), (0, -1)
@@ -22,7 +23,7 @@ def lines_to_grid(lines: list[str]):
 
 
 def neighbors4(r, c):
-    return {(r + dr, c + dc) for dr, dc in [(-1, 0), (0, 1), (1, 0), (0, -1)]}
+    return [(r + dr, c + dc) for dr, dc in DIRS4]
 
 
 def explore(start: tuple[int, int], grid: dict[tuple[int, int], str]):
@@ -103,19 +104,47 @@ def reachable0(room: str):
 # find the shortest paths to get between different edges of a 1-step recursively expanded room (361 x 361).
 # i.e. expand every cell in room T to its mundane room layout.
 def reachable1(room: str):
-    reachable = {}
+
+    recgrid = RECURSIVE[room]
+    reachable = REACHABLE0[room]
+
+    conns = {}
+
+    g = {}
+    for r_pos, rch in recgrid.items():
+        print(r_pos, rch)
+        for src, tar_edge_costs in reachable.items():
+            for tar, cost in tar_edge_costs.items():
+                conns[src, tar] = cost
+
+    pass
+
+    # for i, dir in enumerate(DIRS4):
+    #     roff, coff = dir
+    #     dr = rr + roff
+    #     dc = rc + coff
+    #     dp = (dr, dc)
+    #     if dp not in recgrid:
+    #         continue
+
+    # oppdir = DIRS4[(i + 2) % 4]
+
+    # for (mr, mc), mch in MUNDANE[rch].items():
+    #     g[rr * ROWS + mr, rc * COLS + mc] = mch
+    # print('>>>', rch)
+    # for src, tar_costs in REACHABLE0[rch].items():
+    #     for tar, cost in tar_costs.items():
+    #         conns[src, tar].add()
+
+    return g
 
 
-REACHABLE = {room: reachable0(room) for room in ROOMS}
+REACHABLE0 = {room: reachable0(room) for room in ROOMS}
 
+reachable1('T')
 
-g = expand('T')
-print_grid(g)
-
-# g = recursive['T']
-# for _ in range(8):
-#     g = expand(g)
-
+# g = expand('T')
+# print_grid(g)
 
 if locals().get('aa') is not None:
     print('part1:', aa)
