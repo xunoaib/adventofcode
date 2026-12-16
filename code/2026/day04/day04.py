@@ -12,7 +12,7 @@ def solve_len(s: str, length: int):
             return False
         r += b.pop() if b else 'x'
 
-    return r
+    return len(r)
 
 
 def solve(s: str):
@@ -24,8 +24,8 @@ def solve(s: str):
 
 lines = sys.stdin.read().strip().split('\n')
 
-part1 = sum(len(solve(a)) for a in lines)
-part2 = len(solve(''.join(lines)))
+part1 = sum(map(solve, lines))
+part2 = solve(''.join(lines))
 
 print('part1:', part1)
 print('part2:', part2)
