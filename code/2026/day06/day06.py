@@ -105,13 +105,6 @@ while undefined:
 
 part1 = grid[N // 2, N // 2]
 
-# convert grid dict to matrix
-
-grid_matrix = [[''] * N for _ in range(N)]
-for r in range(N):
-    for c in range(N):
-        grid_matrix[r][c] = grid.get((r, c), '')
-
 
 def hflip(mat):
     return [row[::-1] for row in mat]
@@ -141,6 +134,8 @@ if IS_SAMPLE := len(grid) == 9:
 else:
     REF_POS, V = [(47, 30), (29, 59), (56, 35)], 2026
 
+# convert grid dict to matrix
+grid_matrix = [[grid.get((r, c), '') for c in range(N)] for r in range(N)]
 
 # try all matrix transformations.
 # find the one where relative coord offsets match,
