@@ -12,3 +12,5 @@
 | [Day 8: Word Pass](https://adventofcode.com/2026/day/8) | [Code](day08/day08.py) |
 | [Day 9: Peaceful Parlor](https://adventofcode.com/2026/day/9) | [Code](day09/day09.py) |
 | [Day 10: Icy Expanse](https://adventofcode.com/2026/day/10) | [Code](day10/day10.py) |
+| [Day 11: Sprawling Warehouse](https://adventofcode.com/2026/day/11) | [Code](day11/day11.py) |
+| [Day 12: Unfathomable Workshop](https://adventofcode.com/2026/day/12) | [Code](day12/day12.py) |
